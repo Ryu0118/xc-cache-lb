@@ -5,10 +5,12 @@ import XcslotKit
 package struct OutputPresenter: Sendable {
     private let output: CLIOutput
     private let json: Bool
+    private let program: String
 
-    /// Chooses JSON when `--json` was given or stdout is not a terminal.
-    package init(output: CLIOutput, jsonRequested: Bool) {
+    /// Chooses JSON when `--json` was given or stdout is not a terminal; failures are prefixed with `program`.
+    package init(output: CLIOutput, jsonRequested: Bool, program: String = "xcslot") {
         self.output = output
+        self.program = program
         json = jsonRequested || !output.standardOutputIsTerminal
     }
 
@@ -34,7 +36,7 @@ package struct OutputPresenter: Sendable {
             output.printError(text + "\n")
             return
         }
-        output.printError("xcslot: \(TerminalText.safe(error.message)) [\(error.code.rawValue)]\n")
+        output.printError("\(program): \(TerminalText.safe(error.message)) [\(error.code.rawValue)]\n")
         if let hint = error.hint {
             output.printError("  \(TerminalText.safe(hint))\n")
         }

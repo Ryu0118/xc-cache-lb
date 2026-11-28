@@ -49,6 +49,9 @@ package struct SelectionRequest: Equatable, Sendable {
 /// Picks where a build starts: among the free slots and the candidates saved at their paths, the pair that leaves the
 /// least work. Nothing but the estimated work decides, except that near-equal options go to the build's own worktree.
 package struct CandidateSelector: Sendable {
+    /// Options whose estimated work is within this many source files of the best are treated as equal.
+    private static let minimumTolerance = 0.5
+
     private let knowledge: BuildKnowledge
 
     /// A selector that estimates with what earlier builds taught.
@@ -70,7 +73,7 @@ package struct CandidateSelector: Sendable {
             options.append(RankedOption(slot: slot.number, candidate: nil, estimate: cold, actionUnits: 0, resident: false, occupancy: slot.occupancy))
         }
         let best = options.map(\.cost).min() ?? 0
-        let tolerance = max(1, total * 0.01)
+        let tolerance = max(Self.minimumTolerance, total * 0.01)
         let tied = options.filter { $0.cost <= best + tolerance }
         let rest = options.filter { $0.cost > best + tolerance }
         return tied.sorted { Self.precedes($0, $1, request: request) } + rest.sorted { $0.cost < $1.cost }

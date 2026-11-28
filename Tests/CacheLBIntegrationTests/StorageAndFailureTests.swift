@@ -1,0 +1,91 @@
+import CacheLBKit
+import FileManagerProtocol
+import Foundation
+import Testing
+import XcslotKit
+
+@Suite("Failures, running builds and the limit on what is kept")
+struct StorageAndFailureTests {
+    private let harness: LBHarness
+
+    init() throws {
+        harness = try LBHarness()
+    }
+
+    @Test("a failed build saves nothing and leaves the cache it started from as it was")
+    func failedBuildKeepsEveryCandidate() async throws {
+        let repo = try await harness.makeRepo()
+        _ = await harness.build(in: repo)
+        let original = try #require(harness.candidateIDs().first)
+        let b = try await harness.scratch.addWorktree(repo, "b")
+        try harness.scratch.write(b, ["Sources/Lib/F2.swift": "FAIL\n"])
+        let failed = await harness.build(in: b)
+        #expect(failed.code == 65)
+        #expect(try harness.candidateIDs() == [original])
+        #expect(try harness.candidateFile(original, "src/Sources/Lib/F2.swift") == "let f2 = 2\n")
+        let again = await harness.build(in: repo)
+        #expect(again.compiled.isEmpty)
+        // The slot was changed by the failed build, so it is not taken for the candidate: it is restored.
+        #expect(again.stderr.contains("restored candidate \(original)"))
+    }
+
+    @Test("seven worktrees on three slots never build more than three at once, and all of them build")
+    func queueIsBoundedBySlots() async throws {
+        let slow = try LBHarness(buildSeconds: 0.5)
+        let repo = try await slow.makeRepo()
+        var worktrees: [String] = []
+        for index in 1 ... 7 {
+            let worktree = try await slow.scratch.addWorktree(repo, "w\(index)")
+            try slow.scratch.write(worktree, ["Sources/Lib/Own\(index).swift": "let own\(index) = \(index)\n"])
+            worktrees.append(worktree)
+        }
+        let codes = await withTaskGroup(of: Int32.self) { group in
+            for worktree in worktrees {
+                group.addTask { await slow.build(in: worktree, environment: ["XC_CACHE_LB_SLOTS": "3"]).code }
+            }
+            return await group.reduce(into: []) { $0.append($1) }
+        }
+        #expect(codes == Array(repeating: 0, count: 7))
+        #expect(slow.highestConcurrency == 3)
+    }
+
+    @Test("a candidate a running build holds is never pruned, and goes once the build is over")
+    func leasedCandidateIsKept() async throws {
+        let repo = try await harness.makeRepo()
+        _ = await harness.build(in: repo)
+        _ = await harness.build(in: repo, ["-configuration", "Release"])
+        let ids = try harness.candidateIDs()
+        #expect(ids.count == 2)
+        let held = try #require(ids.first)
+        let leases = try harness.leases(repository: repo)
+        let lease = try #require(try leases.acquire(held, label: "a running build"))
+        let pruned = await harness.run(["prune", "--from", repo], in: repo, environment: ["XC_CACHE_LB_MAX_CANDIDATES": "1"])
+        #expect(try harness.candidateIDs() == [held])
+        #expect((pruned.data?["removed"] as? [String])?.count == 1)
+        leases.release(lease)
+        let afterwards = await harness.run(["prune", "--from", repo], in: repo, environment: ["XC_CACHE_LB_MAX_CANDIDATES": "1"])
+        #expect((afterwards.data?["removed"] as? [String]) == [])
+    }
+
+    @Test("many builds never keep more candidates than the limits allow, and nothing is left in the trash")
+    func storageIsBounded() async throws {
+        let repo = try await harness.makeRepo()
+        let limits = ["XC_CACHE_LB_MAX_CANDIDATES": "3", "XC_CACHE_LB_MAX_PER_SLOT": "2"]
+        for index in 1 ... 7 {
+            let worktree = try await harness.scratch.addWorktree(repo, "w\(index)")
+            try harness.scratch.write(worktree, ["Sources/Lib/F\(index % 4 + 1).swift": "let v = \(index)\n"])
+            #expect(await harness.build(in: worktree, environment: limits).code == 0)
+        }
+        #expect(try harness.candidateIDs().count <= 2)
+        #expect(try harness.trashIsEmpty())
+    }
+
+    @Test("settings that are not in range are a usage error, and so is a build with no arguments")
+    func usageErrors() async throws {
+        let repo = try await harness.makeRepo()
+        let badSlots = await harness.build(in: repo, environment: ["XC_CACHE_LB_SLOTS": "0"])
+        #expect(badSlots.code == 101)
+        #expect(badSlots.error?["code"] as? String == "usage_error")
+        #expect(await harness.run(["xcodebuild"], in: repo).code == 101)
+    }
+}

@@ -106,4 +106,16 @@ struct CandidateSelectorTests {
         #expect(chosen.actionUnits > 0)
         #expect(chosen.cost < chosen.estimate.total)
     }
+
+    @Test("One source file of difference decides even when the newer candidate is the farther one")
+    func oneFileOfDifferenceIsNotATie() {
+        let tiny = Dictionary(uniqueKeysWithValues: (1 ... 4).map { ("Sources/Tiny/T\($0).swift", "t\($0)") })
+        let nearer = SelectionFixture.stored("nearer", slot: 1, edits: tiny, createdAt: 1000)
+        let newer = SelectionFixture.stored("newer", slot: 2, edits: tiny.merging(["Sources/Tiny/T2.swift": "z"]) { $1 }, createdAt: 9000)
+        // Against `nearer` one file differs (3 files of work), against `newer` two do (4): a difference of one file.
+        let request = SelectionFixture.request(tiny.merging(["Sources/Tiny/T1.swift": "r"]) { $1 })
+        let ranked = selector.rank(request, slots: SelectionFixture.free(1, 2), candidates: [nearer, newer])
+        #expect(ranked.first?.candidate?.id == "nearer")
+        #expect(ranked.first(where: { $0.candidate?.id == "newer" })?.cost == ranked.first.map { $0.cost + 1 })
+    }
 }
