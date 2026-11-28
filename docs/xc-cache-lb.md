@@ -46,10 +46,10 @@ from whichever candidate suits them.
      edges are learned from earlier builds' logs (`knowledge.json`), and fall back to folders when nothing is known;
    - a changed project file, package manifest or `.xcconfig` costs half the tree; a changed resource costs 0.3;
      documents cost nothing;
-   - restoring a candidate costs a little (1% of a cold build) when the slot does not already hold it: on a large package
-  graph Xcode plans the build again after a restore (see the measurements below), so among near-equal options the one
-  the slot holds wins;
-- an action that does more than the candidate's builds (tests after a plain build) adds a share;
+   - restoring a candidate costs a little (1% of a cold build) when the slot does not already hold it: on a large
+     package graph Xcode plans the build again after a restore (see the measurements below), so among near-equal
+     options the one the slot holds wins;
+   - an action that does more than the candidate's builds (tests after a plain build) adds a share;
    - **what earlier builds actually did**: every successful start from a candidate compares the source files the build
      compiled with the estimate. A candidate that kept compiling more than estimated is ranked up to 3 times farther
      (smoothed); one that compiled less is not rewarded, so history never lets one candidate beat an equal one.
