@@ -48,7 +48,7 @@ package struct SlotRunRequest: Equatable, Sendable {
     }
 
     /// The command that runs: `xcodebuild` plus its arguments, or the arguments themselves.
-    var command: [String] {
+    package var command: [String] {
         wrapped == .xcodebuild ? ["xcodebuild"] + arguments : arguments
     }
 }
