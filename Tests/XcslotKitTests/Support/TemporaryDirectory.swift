@@ -1,3 +1,4 @@
+@testable import XcslotKit
 import Foundation
 
 /// A scratch folder removed when the value goes away; its path is resolved, because macOS's temp folder is a symlink.
@@ -5,7 +6,7 @@ final class TemporaryDirectory: Sendable {
     let path: String
 
     init() throws {
-        let base = URL(filePath: NSTemporaryDirectory()).resolvingSymlinksInPath()
+        let base = URL(filePath: RealPath.of(NSTemporaryDirectory()))
         let url = base.appending(path: "xcslot-test-\(UUID().uuidString)")
         try FileManager.default.createDirectory(at: url, withIntermediateDirectories: true)
         path = url.path(percentEncoded: false)

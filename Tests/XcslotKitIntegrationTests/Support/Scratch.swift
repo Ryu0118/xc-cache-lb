@@ -9,7 +9,7 @@ final class Scratch: Sendable {
     let git: Git
 
     init() throws {
-        let base = URL(filePath: NSTemporaryDirectory()).resolvingSymlinksInPath()
+        let base = URL(filePath: RealPath.of(NSTemporaryDirectory()))
         let url = base.appending(path: "xcslot-it-\(UUID().uuidString)")
         try FileManager.default.createDirectory(at: url, withIntermediateDirectories: true)
         path = url.path(percentEncoded: false)
