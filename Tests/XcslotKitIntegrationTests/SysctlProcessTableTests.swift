@@ -16,7 +16,7 @@ struct SysctlProcessTableTests {
             environment: .custom(["TZ": "UTC", "LC_ALL": "C"]),
             output: .string(limit: 4096),
         )
-        let printed = try #require(result.standardOutput)
+        let printed = result.standardOutput
         let collapsed = printed.split(whereSeparator: \.isWhitespace).joined(separator: " ")
         #expect(SysctlProcessTable().startOf(pid: pid) == collapsed)
     }
