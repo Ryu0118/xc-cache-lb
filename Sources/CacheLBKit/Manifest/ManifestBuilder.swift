@@ -10,11 +10,13 @@ package struct ManifestBuilder: Sendable {
 
     private let git: any GitRunning
     private let fileManager: any FileManagerProtocol
+    private let memoPath: String
 
-    /// Creates a builder that asks `git` and reads `fileManager`.
-    package init(git: some GitRunning, fileManager: some FileManagerProtocol) {
+    /// Creates a builder that asks `git` and reads `fileManager`; `memoPath` is where it remembers file content ids.
+    package init(git: some GitRunning, fileManager: some FileManagerProtocol, memoPath: String) {
         self.git = git
         self.fileManager = fileManager
+        self.memoPath = memoPath
     }
 
     /// The manifest of `worktree`. Clean tracked files take the blob id git already has; the rest are hashed by git.
@@ -31,10 +33,46 @@ package struct ManifestBuilder: Sendable {
                 toHash.append(path)
             }
         }
-        for (path, blob) in try await hashed(toHash, in: worktree) {
+        for (path, blob) in try await contentIDs(of: toHash, in: worktree) {
             blobs[path] = blob
         }
         return InputManifest(blobs: blobs)
+    }
+
+    /// The id of each file's content. A symbolic link is its target (git cannot hash one that points at a folder, and
+    /// a build sees the link, not what it points at), a file whose size and mtime are remembered keeps its id, and
+    /// only the rest is read, by git.
+    private func contentIDs(of paths: [String], in worktree: String) async throws -> [String: String] {
+        let store = ManifestMemoStore(fileManager: fileManager, path: memoPath)
+        var memo = store.read()
+        var ids: [String: String] = [:]
+        var unknown: [(path: String, stat: StatSummary)] = []
+        for path in paths {
+            let full = worktree.appending(path)
+            guard let stat = StatSummary(path: full) else {
+                continue
+            }
+            if stat.isSymbolicLink {
+                ids[path] = "link:" + ((try? fileManager.destinationOfSymbolicLink(atPath: full)) ?? "")
+            } else if let known = memo.entries[path], known.size == stat.size, known.mtimeNanoseconds == stat.mtimeNanoseconds {
+                ids[path] = known.blob
+            } else {
+                unknown.append((path, stat))
+            }
+        }
+        let hashed = try await hashed(unknown.map(\.path), in: worktree)
+        for (path, stat) in unknown {
+            guard let blob = hashed[path] else {
+                continue
+            }
+            ids[path] = blob
+            memo.entries[path] = MemoEntry(size: stat.size, mtimeNanoseconds: stat.mtimeNanoseconds, blob: blob)
+        }
+        if !unknown.isEmpty {
+            memo.entries = memo.entries.filter { ids[$0.key] != nil }
+            store.write(memo)
+        }
+        return ids
     }
 
     private func stagedBlobs(in worktree: String) async throws -> [String: String] {

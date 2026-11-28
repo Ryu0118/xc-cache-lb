@@ -52,6 +52,11 @@ package struct LBLayout: Sendable {
         repository.directory.appending("knowledge.json")
     }
 
+    /// Content ids remembered by size and mtime, so unchanged files are not read again.
+    package var manifestMemo: String {
+        repository.directory.appending("manifest-memo.json")
+    }
+
     /// Held while candidates are being pruned.
     package var pruneLock: String {
         repository.directory.appending("prune.lock")

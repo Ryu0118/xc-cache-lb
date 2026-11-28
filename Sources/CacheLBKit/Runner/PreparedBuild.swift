@@ -45,8 +45,10 @@ package struct BuildPreparer: Sendable {
         let head = try await resolver.head(of: repository.worktree)
         var parsed = BuildRequestParser(currentDirectory: directory, worktree: repository.worktree).parse(request.arguments)
         parsed.key.toolchain = try await ToolchainProbe(tools: dependencies.tools, variables: environment.variables).fingerprint(in: directory)
-        let manifest = try await ManifestBuilder(git: dependencies.git, fileManager: dependencies.fileManager)
-            .build(worktree: repository.worktree, includeIgnored: project.includeIgnored)
+        let manifest = try await ManifestBuilder(
+            git: dependencies.git, fileManager: dependencies.fileManager, memoPath: LBLayout(repository: repository).manifestMemo,
+        )
+        .build(worktree: repository.worktree, includeIgnored: project.includeIgnored)
         return PreparedBuild(repository: repository, directory: directory, head: head, project: project, parsed: parsed, manifest: manifest)
     }
 }
