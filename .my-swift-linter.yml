@@ -54,6 +54,24 @@ rules:
   use-url-file-path:
     args:
       severity: error
+  collapsible-if:
+    args:
+      severity: error
+  hoist-repeated-instance:
+    args:
+      severity: error
+  meaningful-suite-description:
+    args:
+      severity: error
+  test-function-naming:
+    args:
+      severity: error
+      check_spaces: true
+      check_underscores: true
+      check_test_prefix: true
+  test-description-duplicates-name:
+    args:
+      severity: error
 
   missing-docs:
     args:

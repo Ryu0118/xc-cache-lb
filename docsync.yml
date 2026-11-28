@@ -7,7 +7,7 @@ rules:
   doc: .agents/rules/lint-and-format.md
   message: A lint or format config changed; update .agents/rules/lint-and-format.md
     to match.
-  checksum: 3c68be4f9433dfdbd92e4355da94a6a502fb0e693f8d923829e5929258611061
+  checksum: cf7c55b5231864bc8403f7c4222f7257738103e71ac0e99267c6ca42ef5b316e
 - name: rules-workflow
   sources:
   - .gitnagg.yml
