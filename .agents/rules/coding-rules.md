@@ -44,6 +44,8 @@ Sources/XcslotKit/    Runners, capability protocols with their live adapters, an
   `SysctlProcessTable`, `SystemClock`), built on ProcessRunning and FileManagerProtocol. It never parses `argv`, calls
   `exit`, prints, or reads `ProcessInfo` / `FileManager.default` inside methods.
 - Dependencies point one way: `xcslot -> XcslotCLI -> XcslotKit`. The Kit never imports ArgumentParser.
+- `Sources/xc-cache-lb/ -> CacheLBCLI -> CacheLBKit -> XcslotKit` follows the same rules for the second executable.
+  `CacheLBKit` builds on XcslotKit's `package` pieces (the slot session, locks, the mirror) instead of copying them.
 - Add a lower-level module (for example a `Core`) only when something other than the Kit needs its types.
 
 ## Commands are thin; Runners own the use case

@@ -1,0 +1,93 @@
+# xc-cache-lb
+
+`xc-cache-lb` is a second executable built from the same package as `xcslot`. It runs `xcodebuild` in one of a few
+slots, like `xcslot`, but it does not tie a slot's build data to the worktree that last used it. Every successful build
+is saved as a **candidate**, and each new build starts from the candidate that leaves it the least to do.
+
+```sh
+xc-cache-lb xcodebuild -scheme App -destination 'generic/platform=iOS Simulator' build
+xc-cache-lb plan -scheme App build     # how this build would pick its cache; nothing is taken or changed
+xc-cache-lb status                     # slots, saved candidates, what pruning would remove
+xc-cache-lb prune --dry-run            # apply the storage policy (without --dry-run, for real)
+```
+
+Output follows `xcslot`'s rules: stdout belongs to `xcodebuild`, xc-cache-lb's own lines go to stderr prefixed
+`xc-cache-lb:`, its failures are one JSON object on stderr with an exit code of 100 or more, and `status`, `plan` and
+`prune` print JSON when piped or with `--json`.
+
+## Slots, candidates and what a build starts from
+
+- A **slot** is a place to build: a fixed path with a `src` checkout and a `DerivedData`. The number of slots is the
+  number of builds that run at once. Further builds wait; a build never waits for one particular slot.
+- A **candidate** is an immutable APFS clone of a slot's `src`, `DerivedData` and mirror state, taken right after a
+  successful build, with the inputs it was built from. Candidates are never written to.
+- Starting a build: the best (free slot, candidate saved at that slot's path) pair is chosen, the candidate is cloned
+  into the slot, the worktree is synced over it (only changed files are rewritten, so unchanged files keep their mtime),
+  and `xcodebuild` runs there. The candidate stays as it was, so it is still an option for the next build.
+- After a successful build the slot is saved as a new candidate. A build that compiled nothing on an identical tree adds
+  none. A failed build adds none and never touches a candidate; the slot it ran in is marked unclean and is restored
+  from a candidate before it is used again.
+
+A slot number is not tied to a worktree: any worktree can run in any free slot, and a worktree's later builds start
+from whichever candidate suits them.
+
+## How the candidate is chosen
+
+1. **Build key (a hard filter).** Project or workspace, scheme or target, configuration, SDK, destination, architecture,
+   `KEY=VALUE` settings, `-xcconfig`, `-toolchain`, other options that change the build, the folder `xcodebuild` runs
+   in, and the Xcode build number with `DEVELOPER_DIR` and `TOOLCHAINS`. A candidate whose lineage never built the key
+   is not an option, however few files differ. An omitted option is its own value (no `-configuration` is not `Debug`).
+   Output paths and verbosity are not part of the key.
+2. **Input difference.** Every build records a manifest of the files a slot mirrors with their git blob ids, uncommitted
+   edits and untracked files included. The files whose blob differs between the build and a candidate are the change.
+3. **Estimated work left**, in source files:
+   - a changed source file costs itself plus the files its module drags along (3 per changed file, at most the module);
+   - targets that depend on a changed target cost a quarter of their size; the target of each file and the dependency
+     edges are learned from earlier builds' logs (`knowledge.json`), and fall back to folders when nothing is known;
+   - a changed project file, package manifest or `.xcconfig` costs half the tree; a changed resource costs 0.3;
+     documents cost nothing;
+   - an action that does more than the candidate's builds (tests after a plain build) adds a share.
+4. **Choosing.** The option with the least work left wins. Options within 1% of the best (at least half a file) are
+   treated as equal, and then a candidate from the build's own worktree wins, then the newer and the more often used. A
+   cold slot is always an option; with no candidate it is the emptier slot.
+
+Same worktree is therefore a tie-breaker, never a preference. Nothing selects by recency, slot number, worktree name,
+commit distance or the number of changed files alone.
+
+## Constraints that remain
+
+- **A candidate is only warm at the path it was built at.** Xcode keys its build records by absolute path, so a
+  candidate cloned to another slot compiles everything again (measured: the same number of compile steps as a cold build). A candidate therefore
+  belongs to its slot: "B uses A's cache" means B runs in the slot where A's candidate lives. While that slot is busy,
+  a build takes another free slot and starts from a candidate saved there, or cold. The caches spread over the slots
+  as builds run concurrently.
+- The estimate ranks candidates; Xcode decides what to rebuild. It guarantees nothing about correctness or speed.
+- Learned target mapping and dependency edges come from successful builds' logs; until the first build it falls back
+  to folders (`Sources/Name`).
+- Clones share blocks until either side changes, so bytes cannot be attributed to one candidate and the limits are counts.
+- Restoring costs about a third of a second per 12,000 files (`clonefile(2)`), plus deleting the replaced data, which
+  is done after the slot is released. On a volume without clones it is a full copy.
+
+## Storage
+
+Per repository, candidates are limited by count (`XC_CACHE_LB_MAX_CANDIDATES`, `XC_CACHE_LB_MAX_PER_SLOT`), by age
+without being picked (`XC_CACHE_LB_MAX_AGE_DAYS`) and by a free-space floor (`XC_CACHE_LB_MIN_FREE_GB`). Pruning runs
+after every saved build and with `xc-cache-lb prune`. It removes the least valuable first, where value is hits and the
+work they saved, halved every 3 days unused. The newest candidate of each build key is kept while the limits allow, and
+the limits always win. A candidate a running build holds (a lease owned by a pid and its start time) is never removed.
+Below the free-space floor one candidate is removed per run, since what a clone frees cannot be known in advance.
+
+## Settings
+
+| Variable                     | Default                           | Meaning                                                   |
+| ---------------------------- | --------------------------------- | --------------------------------------------------------- |
+| `XC_CACHE_LB_HOME`           | `~/Library/Developer/xc-cache-lb` | Where slots, candidates and logs live. Moving it is cold. |
+| `XC_CACHE_LB_SLOTS`          | 3                                 | Builds that run at once (1-16). `--slots` overrides.      |
+| `XC_CACHE_LB_WAIT`           | 3600                              | Seconds to wait for a free slot. `--wait`, `--no-wait`.   |
+| `XC_CACHE_LB_MAX_CANDIDATES` | 12                                | Candidates kept per repository.                           |
+| `XC_CACHE_LB_MAX_PER_SLOT`   | 4                                 | Candidates kept at one slot's path.                       |
+| `XC_CACHE_LB_MAX_AGE_DAYS`   | 14                                | Days a candidate is kept without being picked.            |
+| `XC_CACHE_LB_MIN_FREE_GB`    | 20                                | Free space the volume keeps.                              |
+
+`xc-cache-lb` keeps its own root and does not read or write `xcslot`'s slots. Per-repository `.xcslot.json`
+(`prepare` steps, `includeIgnored`) is honoured as for `xcslot`.

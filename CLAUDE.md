@@ -95,6 +95,33 @@ reply list every inconsistency you found between the documentation and the code.
 - **Output tables in `docs/reference.md`** are generated from `OutputDocumentation`, and a test fails when that
   description and the Codable report types disagree or the file is stale.
 
+## xc-cache-lb
+
+`xc-cache-lb` is a second executable in this package (`Sources/xc-cache-lb` -> `CacheLBCLI` -> `CacheLBKit` ->
+`XcslotKit`). It reuses the slot session (sync, prepare, argument rewriting, output mapping, hand-out) and replaces how
+a slot's build data is chosen. [docs/xc-cache-lb.md](docs/xc-cache-lb.md) is the reference; these are the invariants.
+
+- **A candidate is immutable and belongs to a slot path.** Xcode keys build records by absolute path, so a candidate
+  is only warm at the path it was built at (a clone elsewhere compiles everything). Selection is over (free slot,
+  candidate saved at that slot) pairs plus a cold option, never over candidates alone. Never add a cross-slot restore.
+- **Restore clones, it never moves or edits.** `SlotRestorer` clones a candidate's `src`, `DerivedData` and `state.json`
+  into the slot (`clonefile(2)`, mtimes preserved: a clone back to the same path compiles 0 files).
+- **`SlotResidency.clean` is cleared before anything touches the slot and set only when the slot equals a candidate.**
+  A failed or killed build leaves it clear, so the slot is restored before its next use. Publishing happens only after
+  exit 0, and a failed build adds and changes no candidate.
+- **A running build holds a lease on its candidate** (a lock owned by pid and start time); `EvictionPlanner` never names
+  a leased candidate, and the count and age limits are hard.
+- **Selection is a pure function** (`CandidateSelector`, `ImpactEstimator`): a hard `BuildKey` filter, then the least
+  estimated work left, with the build's own worktree only breaking ties. Do not add recency, slot number or commit
+  distance as a ranking input.
+- **Its root is its own** (`XC_CACHE_LB_HOME`). It never writes into `xcslot`'s slots, whose on-disk formats are shared
+  with the earlier TypeScript releases. `ErrorCode` and the exit codes are `xcslot`'s.
+- **Not shipped yet:** `release.yml` and `release-build.sh` build only `xcslot`.
+
+Two things learned the hard way: `-derivedDataPath` given relative resolves against the build's working directory, so
+an experiment that passes `p1/DD` from `p1/src` builds into `p1/src/p1/DD` and proves nothing; and the `permits` folder
+under the root is not a repository, so tests must find the repository folder by its `repo.json`.
+
 ## When you change something
 
 | Change                                             | Also do                                                                                                                 |

@@ -76,3 +76,14 @@ rules:
   doc: docs/installation.md
   message: The Claude Code hook changed; check the plugin section of docs/installation.md.
   checksum: 3ad560c5fcbdcf3183007603c319023ee9dc6358ffcc8c4e52feb734dc1f1b9b
+- name: xc-cache-lb
+  sources:
+  - Sources/CacheLBKit/Selection/CandidateSelector.swift
+  - Sources/CacheLBKit/Impact/ImpactEstimator.swift
+  - Sources/CacheLBKit/Store/StoragePolicy.swift
+  - Sources/CacheLBKit/Store/EvictionPlanner.swift
+  - Sources/CacheLBKit/Runner/CacheLBSettings.swift
+  doc: docs/xc-cache-lb.md
+  message: The cache choice, its constants, the storage policy or a setting changed;
+    update docs/xc-cache-lb.md.
+  checksum: 1e8ee4df73eab65375046115835af7789c8453901ccd7f6ffc5732e116eead31
