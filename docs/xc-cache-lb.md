@@ -88,15 +88,29 @@ Below the free-space floor one candidate is removed per run, since what a clone 
 
 ## Settings
 
-| Variable                     | Default                           | Meaning                                                   |
-| ---------------------------- | --------------------------------- | --------------------------------------------------------- |
-| `XC_CACHE_LB_HOME`           | `~/Library/Developer/xc-cache-lb` | Where slots, candidates and logs live. Moving it is cold. |
-| `XC_CACHE_LB_SLOTS`          | 3                                 | Builds that run at once (1-16). `--slots` overrides.      |
-| `XC_CACHE_LB_WAIT`           | 3600                              | Seconds to wait for a free slot. `--wait`, `--no-wait`.   |
-| `XC_CACHE_LB_MAX_CANDIDATES` | 12                                | Candidates kept per repository.                           |
-| `XC_CACHE_LB_MAX_PER_SLOT`   | 4                                 | Candidates kept at one slot's path.                       |
-| `XC_CACHE_LB_MAX_AGE_DAYS`   | 14                                | Days a candidate is kept without being picked.            |
-| `XC_CACHE_LB_MIN_FREE_GB`    | 10                                | Free space the volume keeps.                              |
+Each value comes from, in this order: its environment variable, the repository's `.xcslot.json` (`cacheStorage`, the
+storage limits only), xc-cache-lb's user config, and a default. The storage limits are per repository because what
+one repository's build data weighs can be a hundred times another's.
+
+User config: `$XC_CACHE_LB_CONFIG`, else `$XDG_CONFIG_HOME/xc-cache-lb/config.json` (default `~/.config/xc-cache-lb/config.json`).
+A file with an unknown key or a value out of range is rejected with `state_invalid`; nothing is silently ignored.
+
+```json
+{ "slots": 3, "waitSeconds": 3600, "root": "/Volumes/Fast/xc-cache-lb",
+  "cacheStorage": { "maxCandidates": 12, "maxPerSlot": 4, "maxAgeDays": 14, "minFreeGB": 10 } }
+```
+
+`.xcslot.json` in the repository: `{ "cacheStorage": { "maxCandidates": 6, "minFreeGB": 60 } }`.
+
+| Setting                            | Environment variable         | Default                           | Meaning                                                   |
+| ---------------------------------- | ---------------------------- | --------------------------------- | --------------------------------------------------------- |
+| `root`                             | `XC_CACHE_LB_HOME`           | `~/Library/Developer/xc-cache-lb` | Where slots, candidates and logs live. Moving it is cold. |
+| `slots`                            | `XC_CACHE_LB_SLOTS`          | 3                                 | Builds that run at once (1-16). `--slots` overrides.      |
+| `waitSeconds`                      | `XC_CACHE_LB_WAIT`           | 3600                              | Seconds to wait for a free slot. `--wait`, `--no-wait`.   |
+| `cacheStorage.maxCandidates`       | `XC_CACHE_LB_MAX_CANDIDATES` | 12                                | Candidates kept per repository.                           |
+| `cacheStorage.maxPerSlot`          | `XC_CACHE_LB_MAX_PER_SLOT`   | 4                                 | Candidates kept at one slot's path.                       |
+| `cacheStorage.maxAgeDays`          | `XC_CACHE_LB_MAX_AGE_DAYS`   | 14                                | Days a candidate is kept without being picked.            |
+| `cacheStorage.minFreeGB`           | `XC_CACHE_LB_MIN_FREE_GB`    | 10                                | Free space the volume keeps.                              |
 
 `xc-cache-lb` keeps its own root and does not read or write `xcslot`'s slots. Per-repository `.xcslot.json`
 (`prepare` steps, `includeIgnored`) is honoured as for `xcslot`.

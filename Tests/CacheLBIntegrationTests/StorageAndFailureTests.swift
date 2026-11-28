@@ -118,4 +118,19 @@ struct StorageAndFailureTests {
         #expect(!FileManager.default.fileExists(atPath: old))
         #expect(FileManager.default.fileExists(atPath: recent))
     }
+
+    @Test("a repository's own limits in .xcslot.json decide what is kept, and the environment still overrides them")
+    func projectConfigSetsTheLimits() async throws {
+        let repo = try await harness.makeRepo()
+        _ = await harness.build(in: repo)
+        _ = await harness.build(in: repo, ["-configuration", "Release"])
+        try harness.scratch.write(repo, [".xcslot.json": #"{"cacheStorage":{"maxCandidates":1}}"#])
+        let status = await harness.run(["status", "--from", repo], in: repo)
+        #expect(status.data?["maxCandidates"] as? Int == 1)
+        let overridden = await harness.run(["prune", "--from", repo], in: repo, environment: ["XC_CACHE_LB_MAX_CANDIDATES": "5"])
+        #expect((overridden.data?["removed"] as? [String]) == [])
+        let pruned = await harness.run(["prune", "--from", repo], in: repo)
+        #expect((pruned.data?["removed"] as? [String])?.count == 1)
+        #expect(try harness.candidateIDs().count == 1)
+    }
 }

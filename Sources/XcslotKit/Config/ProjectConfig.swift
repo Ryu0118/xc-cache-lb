@@ -16,10 +16,13 @@ package struct ProjectConfig: Equatable, Sendable {
     package var prepare: [PrepareStepConfig] = []
     /// Git pathspecs of ignored files that are build inputs and must reach the slot.
     package var includeIgnored = ["*.xcconfig"]
+    /// What xc-cache-lb keeps for this repository; xcslot ignores it.
+    package var cacheStorage = CacheStorageConfig()
 
-    package init(prepare: [PrepareStepConfig] = [], includeIgnored: [String] = ["*.xcconfig"]) {
+    package init(prepare: [PrepareStepConfig] = [], includeIgnored: [String] = ["*.xcconfig"], cacheStorage: CacheStorageConfig = CacheStorageConfig()) {
         self.prepare = prepare
         self.includeIgnored = includeIgnored
+        self.cacheStorage = cacheStorage
     }
 
     /// Reads and validates a project document; the returned problems are empty when it is valid.
@@ -42,6 +45,12 @@ package struct ProjectConfig: Equatable, Sendable {
             ignored = syncFields.strings("includeIgnored", atLeast: 0, default: ["*.xcconfig"])
             fields.addProblems(syncFields.finish())
         }
-        return (ProjectConfig(prepare: steps, includeIgnored: ignored), fields.finish())
+        var storage = CacheStorageConfig()
+        if let value = fields.object("cacheStorage") {
+            let (read, problems) = CacheStorageConfig.read(value, prefix: "cacheStorage.")
+            storage = read
+            fields.addProblems(problems)
+        }
+        return (ProjectConfig(prepare: steps, includeIgnored: ignored, cacheStorage: storage), fields.finish())
     }
 }

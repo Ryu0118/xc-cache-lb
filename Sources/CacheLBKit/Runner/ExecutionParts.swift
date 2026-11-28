@@ -5,6 +5,7 @@ import XcslotKit
 struct ExecutionParts: Sendable {
     let dependencies: SlotDependencies
     let settings: CacheLBSettings
+    let policy: StoragePolicy
     let space: any FreeSpaceReading
     let cloner: any Cloning
     let layout: LBLayout
@@ -24,7 +25,7 @@ struct ExecutionParts: Sendable {
     var pruner: CandidatePruner {
         CandidatePruner(
             layout: layout, store: store, leases: leases, lock: dependencies.lock, space: space,
-            clock: dependencies.clock, policy: settings.policy,
+            clock: dependencies.clock, policy: policy,
         )
     }
 

@@ -40,6 +40,9 @@ package struct CacheLBRunner: Sendable {
     }
 
     private func parts(for build: PreparedBuild) -> ExecutionParts {
-        ExecutionParts(dependencies: dependencies, settings: settings, space: space, cloner: cloner, layout: LBLayout(repository: build.repository))
+        ExecutionParts(
+            dependencies: dependencies, settings: settings, policy: settings.policy(project: build.project.cacheStorage),
+            space: space, cloner: cloner, layout: LBLayout(repository: build.repository),
+        )
     }
 }

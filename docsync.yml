@@ -57,7 +57,7 @@ rules:
   - Sources/XcslotKit/Config/ProjectConfig.swift
   doc: docs/configuration.md
   message: A config key, default or limit changed; update docs/configuration.md.
-  checksum: abd77ebbc7e555fefc8d06dafef7e09a69b156653ec7440cb1baeedf555ab908
+  checksum: 2aea52a7127791fac2cab161612f141cbd86c3a3bbd2c73cef64bf0735f09a5a
 - name: how-it-works
   sources:
   - Sources/XcslotKit/Slot/TreeMirror.swift
@@ -83,7 +83,8 @@ rules:
   - Sources/CacheLBKit/Store/StoragePolicy.swift
   - Sources/CacheLBKit/Store/EvictionPlanner.swift
   - Sources/CacheLBKit/Runner/CacheLBSettings.swift
+  - Sources/XcslotKit/Config/CacheStorageConfig.swift
   doc: docs/xc-cache-lb.md
   message: The cache choice, its constants, the storage policy or a setting changed;
     update docs/xc-cache-lb.md.
-  checksum: ad6988a7a93c6eb8171a0b0604b9e303116ef56915520c50e14d82e847a3d469
+  checksum: 1b477902183149ff8123fffe05e261a7c20db1fa580dd04e8198b277d0eb06f8

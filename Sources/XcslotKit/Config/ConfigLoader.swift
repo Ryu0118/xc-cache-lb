@@ -20,6 +20,13 @@ package struct ConfigLoader: Sendable {
         return config
     }
 
+    /// The xc-cache-lb user config at `path`; a missing file means defaults.
+    package func loadCacheLBUser(at path: String) throws -> CacheLBUserConfig {
+        let (config, problems) = try CacheLBUserConfig.read(document(at: path))
+        try check(problems, path: path)
+        return config
+    }
+
     /// The project config of the repository checked out at `worktree`; a missing file means defaults.
     package func loadProject(worktree: String) throws -> ProjectConfig {
         let path = worktree.appending(Self.projectFileName)

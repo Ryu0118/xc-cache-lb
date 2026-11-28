@@ -26,7 +26,7 @@ package struct CacheLBContext: Sendable {
 
     /// The settings of this run.
     package func settings() throws -> CacheLBSettings {
-        try CacheLBSettings.read(dependencies.environment)
+        try CacheLBSettings.read(dependencies.environment, fileManager: dependencies.fileManager)
     }
 
     /// The real process: its streams, environment, file system, children and clock.

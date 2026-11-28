@@ -25,6 +25,17 @@ struct ConfigFields {
         return number
     }
 
+    mutating func optionalInteger(_ key: String, in range: ClosedRange<Int>) -> Int? {
+        guard let value = fields.removeValue(forKey: key) else {
+            return nil
+        }
+        guard case let .int(number) = value, range.contains(number) else {
+            problems.append("\(prefix)\(key) must be a whole number from \(range.lowerBound) to \(range.upperBound)")
+            return nil
+        }
+        return number
+    }
+
     mutating func minimumInteger(_ key: String, minimum: Int, default fallback: Int) -> Int {
         integer(key, in: minimum ... Int.max, default: fallback)
     }

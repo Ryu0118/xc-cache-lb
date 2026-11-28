@@ -18,15 +18,16 @@ package struct CacheStatusRunner: Sendable {
     /// The report for the repository of `from`, or of the current directory.
     package func run(from: String?) async throws -> CacheStatusReport {
         let context = try await RepositoryContext.resolve(from: from, dependencies: dependencies, settings: settings)
-        let parts = ExecutionParts(dependencies: dependencies, settings: settings, space: space, cloner: cloner, layout: context.layout)
-        let planner = EvictionPlanner(policy: settings.policy, now: dependencies.clock.now())
+        let policy = try settings.policy(project: ConfigLoader(fileManager: dependencies.fileManager).loadProject(worktree: context.repository.worktree).cacheStorage)
+        let parts = ExecutionParts(dependencies: dependencies, settings: settings, policy: policy, space: space, cloner: cloner, layout: context.layout)
+        let planner = EvictionPlanner(policy: policy, now: dependencies.clock.now())
         let records = parts.store.all().map(\.record).sorted { $0.createdAt > $1.createdAt }
         return CacheStatusReport(
             repository: context.repository.main,
             directory: context.repository.directory,
             slots: context.layout.slots(count: settings.slots).map { slot(parts, $0) },
             candidates: records.map { info($0, among: records, parts: parts, planner: planner) },
-            maxCandidates: settings.policy.maxCandidates,
+            maxCandidates: policy.maxCandidates,
             pending: parts.pruner.plan().map { "\($0.id) (\($0.reason.rawValue))" },
         )
     }

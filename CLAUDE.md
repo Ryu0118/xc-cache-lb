@@ -116,6 +116,9 @@ a slot's build data is chosen. [docs/xc-cache-lb.md](docs/xc-cache-lb.md) is the
   distance as a ranking input.
 - **Its root is its own** (`XC_CACHE_LB_HOME`). It never writes into `xcslot`'s slots, whose on-disk formats are shared
   with the earlier TypeScript releases. `ErrorCode` and the exit codes are `xcslot`'s.
+- **Settings resolve per key: environment, then the repository's `.xcslot.json` `cacheStorage`, then the user's
+  `config.json`, then the default** (`CacheLBSettings`). Storage limits are per repository on purpose; an invalid file is
+  an error, never ignored.
 - **Not shipped yet:** `release.yml` and `release-build.sh` build only `xcslot`.
 
 Two things learned the hard way: `-derivedDataPath` given relative resolves against the build's working directory, so
