@@ -26,6 +26,20 @@ struct RunInSlotTests {
         #expect(followed.json["ok"] as? Bool == true)
     }
 
+    @Test("a --json after the wrapped command's first word reaches that command, and one before it is xcslot's")
+    func jsonBelongsToTheWrappedCommand() async throws {
+        let repo = try await scratch.makeRepo(["A.swift": "a"])
+        let worktree = try await scratch.addWorktree(repo, "task-1")
+        let passed = await harness.run(["run", "sh", "-c", #"echo "$@""#, "_", "--json"], in: worktree)
+        #expect(passed.stdout == "--json\n")
+        #expect(passed.code == 0)
+
+        let asked = await harness.run(["--json", "run", "sh", "-c", #"echo "$@""#, "_", "--json"], in: worktree)
+        #expect(asked.stdout == "--json\n")
+        let status = await harness.run(["status", "--json"], in: worktree)
+        #expect(status.json["ok"] as? Bool == true)
+    }
+
     @Test("running with no command prints the help and reports a usage error")
     func noCommand() async {
         let result = await harness.run([], in: harness.home)

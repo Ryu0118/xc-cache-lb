@@ -15,11 +15,13 @@ package enum XcslotEntryPoint {
     /// Runs one invocation and returns its exit status. It never calls `exit`, so output always drains and tests can
     /// call it in-process.
     package static func run(arguments: [String], context: CLIContext) async -> Int32 {
-        let (words, jsonRequested) = GlobalFlags.extract(arguments)
+        // Split first: after the `--` this puts in front of the wrapped command's own arguments, a `--json` is the wrapped
+        // command's, and only the words before it are xcslot's.
+        let (words, jsonRequested) = GlobalFlags.extract(WrappedCommandSplitter.split(arguments))
         let presenter = OutputPresenter(output: context.output, jsonRequested: jsonRequested)
         let command: any ParsableCommand
         do {
-            command = try XcslotRootCommand.parseAsRoot(WrappedCommandSplitter.split(words))
+            command = try XcslotRootCommand.parseAsRoot(words)
         } catch {
             return report(parseError: error, context: context, presenter: presenter)
         }

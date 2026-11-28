@@ -16,19 +16,27 @@ final class Workspace: Sendable {
         try? FileManager.default.removeItem(atPath: path)
     }
 
-    private static func real(_ path: String) -> String {
-        guard let resolved = realpath(path, nil) else {
-            return path
-        }
-        defer { free(resolved) }
-        return String(cString: resolved)
+    /// The process environment without git's repository variables: a git hook exports some, and inherited they would
+    /// aim the test's own `git init` and `git commit` at the repository that is running the tests.
+    static func environment(adding extra: [String: String] = [:]) -> [Environment.Key: String] {
+        let repositoryVariables: Set = [
+            "GIT_ALTERNATE_OBJECT_DIRECTORIES", "GIT_CONFIG", "GIT_CONFIG_PARAMETERS", "GIT_CONFIG_COUNT",
+            "GIT_OBJECT_DIRECTORY", "GIT_DIR", "GIT_WORK_TREE", "GIT_IMPLICIT_WORK_TREE", "GIT_GRAFT_FILE",
+            "GIT_INDEX_FILE", "GIT_NO_REPLACE_OBJECTS", "GIT_REPLACE_REF_BASE", "GIT_PREFIX", "GIT_SHALLOW_FILE",
+            "GIT_COMMON_DIR",
+        ]
+        var variables = ProcessInfo.processInfo.environment.filter { !repositoryVariables.contains($0.key) }
+        variables.merge(extra) { _, new in new }
+        return Dictionary(uniqueKeysWithValues: variables.compactMap { name, value in
+            Environment.Key(rawValue: name).map { ($0, value) }
+        })
     }
 
     @discardableResult
     func sh(_ directory: String, _ argv: String...) async throws -> String {
         let result = try await ProcessRunner().run(
             argv[0].contains("/") ? .path(FilePath(argv[0])) : .name(argv[0]), arguments: Arguments(Array(argv.dropFirst())),
-            environment: .inherit, workingDirectory: FilePath(directory), platformOptions: PlatformOptions(),
+            environment: .custom(Self.environment()), workingDirectory: FilePath(directory), platformOptions: PlatformOptions(),
             input: .none, output: .string(limit: 1 << 24), error: .string(limit: 1 << 20),
         )
         guard result.terminationStatus == .exited(0) else {
@@ -59,6 +67,14 @@ final class Workspace: Sendable {
         let worktree = URL(filePath: repo).deletingLastPathComponent().appending(path: name).path(percentEncoded: false)
         try await sh(repo, "git", "worktree", "add", "-q", "--detach", worktree, "HEAD")
         return worktree
+    }
+
+    private static func real(_ path: String) -> String {
+        guard let resolved = realpath(path, nil) else {
+            return path
+        }
+        defer { free(resolved) }
+        return String(cString: resolved)
     }
 }
 

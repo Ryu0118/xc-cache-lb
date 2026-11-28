@@ -94,5 +94,6 @@ Sources/XcslotKit/    Runners, capability protocols with their live adapters, an
 - Unit tests do not use the network, the developer's home directory, or real `xcodebuild`; file-system tests use a
   temporary directory.
 - Anything that needs a real external tool is an integration or contract test in its own clearly named target or
-  package, not part of the default unit run: real git and real files in `XcslotKitIntegrationTests`, real
-  `xcodebuild` in `E2ETestsPackage`.
+  package, never mixed into a unit target: real git, real files and real child processes in
+  `XcslotKitIntegrationTests` and `XcslotCLIIntegrationTests` (these run with `swift test`, they are fast and need
+  nothing but git), real `xcodebuild` only in `E2ETestsPackage` (run by `mise run e2e`).
