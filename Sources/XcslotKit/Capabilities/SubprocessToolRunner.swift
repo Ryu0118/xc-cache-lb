@@ -33,8 +33,8 @@ package struct SubprocessToolRunner: ToolRunning {
             )
             return ToolResult(
                 code: ExitStatus.code(of: result.terminationStatus),
-                standardOutput: result.standardOutput ?? "",
-                standardError: result.standardError ?? ""
+                standardOutput: result.standardOutput,
+                standardError: result.standardError
             )
         } catch let error as SubprocessError {
             throw SubprocessFailure.make(program, error)
