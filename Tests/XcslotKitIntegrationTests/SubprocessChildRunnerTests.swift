@@ -1,3 +1,4 @@
+import XcslotTestSupport
 import Foundation
 import ProcessRunning
 @testable import XcslotKit

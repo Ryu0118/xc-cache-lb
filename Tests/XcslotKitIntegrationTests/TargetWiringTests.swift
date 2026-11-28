@@ -1,3 +1,4 @@
+import XcslotTestSupport
 import Testing
 
 @Suite("Target wiring: the test target links and runs")

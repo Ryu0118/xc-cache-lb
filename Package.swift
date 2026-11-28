@@ -41,6 +41,14 @@ let package = Package(
                 .product(name: "Subprocess", package: "swift-subprocess"),
             ]
         ),
+        .target(
+            name: "XcslotTestSupport",
+            dependencies: [
+                "XcslotKit",
+                .product(name: "ProcessRunning", package: "ProcessRunning"),
+            ],
+            path: "Tests/XcslotTestSupport"
+        ),
         .testTarget(
             name: "XcslotKitTests",
             dependencies: ["XcslotKit"]
@@ -49,8 +57,18 @@ let package = Package(
             name: "XcslotKitIntegrationTests",
             dependencies: [
                 "XcslotKit",
+                "XcslotTestSupport",
                 .product(name: "ProcessRunning", package: "ProcessRunning"),
                 .product(name: "Subprocess", package: "swift-subprocess"),
+            ]
+        ),
+        .testTarget(
+            name: "XcslotCLIIntegrationTests",
+            dependencies: [
+                "XcslotCLI",
+                "XcslotKit",
+                "XcslotTestSupport",
+                .product(name: "ProcessRunning", package: "ProcessRunning"),
             ]
         ),
         .testTarget(

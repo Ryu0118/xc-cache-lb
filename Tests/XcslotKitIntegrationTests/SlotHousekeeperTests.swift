@@ -1,3 +1,4 @@
+import XcslotTestSupport
 import Foundation
 @testable import XcslotKit
 import Testing

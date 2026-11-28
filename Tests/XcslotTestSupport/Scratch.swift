@@ -1,14 +1,14 @@
 import Foundation
 import ProcessRunning
-@testable import XcslotKit
+import XcslotKit
 
 /// A scratch folder with real git repositories in it, removed when the value goes away.
-final class Scratch: Sendable {
-    let path: String
-    let tools: SubprocessToolRunner
-    let git: Git
+package final class Scratch: Sendable {
+    package let path: String
+    package let tools: SubprocessToolRunner
+    package let git: Git
 
-    init() throws {
+    package init() throws {
         let base = URL(filePath: RealPath.of(NSTemporaryDirectory()))
         let url = base.appending(path: "xcslot-it-\(UUID().uuidString)")
         try FileManager.default.createDirectory(at: url, withIntermediateDirectories: true)
@@ -23,7 +23,7 @@ final class Scratch: Sendable {
 
     /// Runs a command and fails the test setup when it fails.
     @discardableResult
-    func sh(_ directory: String, _ argv: String...) async throws -> String {
+    package func sh(_ directory: String, _ argv: String...) async throws -> String {
         let result = try await tools.run(argv, in: directory)
         guard result.code == 0 else {
             throw XcslotError(.internalError, "\(argv.joined(separator: " ")): \(result.standardError)")
@@ -31,11 +31,11 @@ final class Scratch: Sendable {
         return result.standardOutput
     }
 
-    func gitCommit(_ directory: String, _ arguments: String...) async throws {
+    package func gitCommit(_ directory: String, _ arguments: String...) async throws {
         try await sh(directory, ["git", "-c", "user.name=Test", "-c", "user.email=test@example.invalid", "-c", "commit.gpgsign=false"] + arguments)
     }
 
-    func write(_ root: String, _ files: [String: String]) throws {
+    package func write(_ root: String, _ files: [String: String]) throws {
         for (name, content) in files {
             let url = URL(filePath: root).appending(path: name)
             try FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
@@ -43,12 +43,12 @@ final class Scratch: Sendable {
         }
     }
 
-    func read(_ root: String, _ name: String) -> String? {
+    package func read(_ root: String, _ name: String) -> String? {
         FileManager.default.contents(atPath: root.appending(name)).map { String(decoding: $0, as: UTF8.self) }
     }
 
     /// A committed repository with the given files.
-    func makeRepo(_ files: [String: String], name: String = "app") async throws -> String {
+    package func makeRepo(_ files: [String: String], name: String = "app") async throws -> String {
         let repo = path.appending(name)
         try FileManager.default.createDirectory(atPath: repo, withIntermediateDirectories: true)
         try await sh(repo, "git", "init", "-q", "-b", "main")
@@ -58,18 +58,18 @@ final class Scratch: Sendable {
         return repo
     }
 
-    func addWorktree(_ repo: String, _ name: String) async throws -> String {
+    package func addWorktree(_ repo: String, _ name: String) async throws -> String {
         let worktree = repo.parentPath.appending(name)
         try await sh(repo, "git", "worktree", "add", "-q", "--detach", worktree, "HEAD")
         return worktree
     }
 
-    func head(_ worktree: String) async throws -> String {
+    package func head(_ worktree: String) async throws -> String {
         try await sh(worktree, "git", "rev-parse", "HEAD").trimmingCharacters(in: .whitespacesAndNewlines)
     }
 
     /// A slot's checkout: a detached git worktree of `repo` under its own folder.
-    func makeSlot(_ repo: String) async throws -> SlotPaths {
+    package func makeSlot(_ repo: String) async throws -> SlotPaths {
         let slot = SlotPaths(repositoryDirectory: path.appending("slots", "repo"), number: 1)
         try FileManager.default.createDirectory(atPath: slot.directory, withIntermediateDirectories: true)
         try await sh(repo, "git", "worktree", "add", "-q", "--detach", slot.source, "HEAD")
