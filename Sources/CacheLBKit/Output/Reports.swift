@@ -68,6 +68,8 @@ package struct PlanOption: Codable, Equatable, Sendable {
     package let estimatedFiles: Double
     /// Source files in the tree.
     package let totalFiles: Double
+    /// About how long that would take, from how long the largest recorded build took per source file it compiled.
+    package let estimatedSeconds: Double?
     /// Files whose content differs from the candidate's.
     package let changedFiles: Int
     /// Whether this is the option a build started now would take.

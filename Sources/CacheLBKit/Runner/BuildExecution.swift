@@ -48,13 +48,13 @@ struct BuildExecution {
     }
 
     private func execute(_ placement: SlotPlacement, label: String, wait: WaitPolicy, slots: Int) async throws -> Int32 {
-        try SlotStart(parts: parts, build: build, placement: placement).begin()
+        let startedFrom = try SlotStart(parts: parts, build: build, placement: placement).begin()
         let tee = BuildTee(inner: dependencies.output, worktree: build.repository.worktree)
         let started = dependencies.clock.now()
         let code = try await session(placement, tee: tee, slots: slots)
             .run(head: build.head, label: label, wait: wait, acquirer: acquirer)
         if code == 0, !BuildQuery.asks(request.arguments) {
-            SlotFinish(parts: parts, build: build, placement: placement, started: started).complete(digest: tee.digest)
+            SlotFinish(parts: parts, build: build, placement: placement, started: started, startedFrom: startedFrom).complete(digest: tee.digest)
         }
         return code
     }

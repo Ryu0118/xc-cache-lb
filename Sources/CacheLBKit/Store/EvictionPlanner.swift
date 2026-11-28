@@ -30,10 +30,13 @@ package struct EvictionPlanner: Sendable {
         self.now = now
     }
 
-    /// How worth keeping a candidate is: used often, saved a lot, and used lately.
-    package func value(of record: CandidateRecord) -> Double {
+    /// How worth keeping a candidate is: used often, saved a lot, and used lately. Each newer candidate of the same
+    /// worktree at the same slot divides it by four: one worktree iterating on its own builds must not push other
+    /// worktrees' candidates out of a slot with a stream of near-identical ones.
+    package func value(of record: CandidateRecord, among records: [CandidateRecord] = []) -> Double {
         let age = max(0, now - record.lastPickedAt) / Self.millisecondsPerDay
-        return (1 + Double(record.hits) + record.savedUnits / 10) * pow(0.5, age / Self.halfLifeDays)
+        let newer = records.filter { $0.slot == record.slot && $0.worktree == record.worktree && $0.createdAt > record.createdAt }.count
+        return (1 + Double(record.hits) + record.savedUnits / 10) * pow(0.5, age / Self.halfLifeDays) / pow(4, Double(newer))
     }
 
     /// The removals that bring `records` within the policy, in order.
@@ -65,7 +68,7 @@ package struct EvictionPlanner: Sendable {
         let free = records.filter { !leased.contains($0.id) }
         let spare = free.filter { !newest.contains($0.id) }
         return (spare.isEmpty ? free : spare).min { lhs, rhs in
-            let (left, right) = (value(of: lhs), value(of: rhs))
+            let (left, right) = (value(of: lhs, among: records), value(of: rhs, among: records))
             return left != right ? left < right : lhs.id < rhs.id
         }
     }

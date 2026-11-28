@@ -64,6 +64,18 @@ package struct CandidateStore: Sendable {
         discard(layout.candidate(id).directory)
     }
 
+    /// Moves publishing leftovers to the trash: a folder a publish crashed or ran out of disk in is never published
+    /// and never listed, so nothing else would remove it. One younger than `grace` may still be being written.
+    package func removeAbandoned(now: Double, grace: Double = 3_600_000) {
+        for name in (try? fileManager.contentsOfDirectory(atPath: layout.candidates)) ?? [] where name.hasPrefix(".tmp-") {
+            // ".tmp-<milliseconds>-<slot>-<random>": the first number is when the publish began.
+            let began = name.dropFirst(5).split(separator: "-").first.flatMap { Double($0) } ?? 0
+            if now - began > grace {
+                discard(layout.candidates.appending(name))
+            }
+        }
+    }
+
     /// Deletes what was moved to the trash.
     package func emptyTrash() {
         for name in (try? fileManager.contentsOfDirectory(atPath: layout.trash)) ?? [] {

@@ -25,11 +25,12 @@ enum SelectionFixture {
         key: BuildKey = key,
         actions: [String] = ["build"],
         createdAt: Double = 1000,
+        calibration: Double = 1,
     ) -> StoredCandidate {
         StoredCandidate(
             record: CandidateRecord(
                 id: id, slot: slot, worktree: worktree, head: "abc", keys: [key], actions: actions,
-                createdAt: createdAt, buildMilliseconds: 60000, compiledFiles: 30,
+                createdAt: createdAt, buildMilliseconds: 60000, compiledFiles: 30, calibration: calibration,
             ),
             manifest: manifest(edits),
         )

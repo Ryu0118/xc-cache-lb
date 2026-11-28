@@ -88,4 +88,34 @@ struct StorageAndFailureTests {
         #expect(badSlots.error?["code"] as? String == "usage_error")
         #expect(await harness.run(["xcodebuild"], in: repo).code == 101)
     }
+
+    @Test("a build that finds a pruner at work waits for it and still starts from its candidate")
+    func leaseWaitsForThePruner() async throws {
+        let repo = try await harness.makeRepo()
+        _ = await harness.build(in: repo)
+        _ = await harness.build(in: repo, ["-configuration", "Release"])
+        let release = try harness.holdPruneLock(repository: repo)
+        let build = Task { await harness.build(in: repo) }
+        try await Task.sleep(for: .milliseconds(400))
+        release()
+        let result = await build.value
+        #expect(result.code == 0)
+        #expect(result.stderr.contains("candidate"))
+        #expect(!result.stderr.contains("starting cold"))
+    }
+
+    @Test("a publish that crashed leaves nothing behind once it is old enough, and a recent one is left alone")
+    func abandonedPublishesAreRemoved() async throws {
+        let repo = try await harness.makeRepo()
+        _ = await harness.build(in: repo)
+        let candidates = try harness.repositoryFolder().appending("candidates")
+        let old = candidates.appending(".tmp-0000000000001-1-AAAAAA")
+        let recent = candidates.appending(".tmp-\(String(format: "%013.0f", Date().timeIntervalSince1970 * 1000))-1-BBBBBB")
+        for folder in [old, recent] {
+            try FileManager.default.createDirectory(atPath: folder.appending("src"), withIntermediateDirectories: true)
+        }
+        _ = await harness.run(["prune", "--from", repo], in: repo)
+        #expect(!FileManager.default.fileExists(atPath: old))
+        #expect(FileManager.default.fileExists(atPath: recent))
+    }
 }

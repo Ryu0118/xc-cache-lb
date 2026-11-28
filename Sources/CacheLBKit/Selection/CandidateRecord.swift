@@ -27,6 +27,10 @@ package struct CandidateRecord: Codable, Equatable, Sendable, Identifiable {
     package var hits: Int
     /// The compile work those builds were estimated to save, in source files.
     package var savedUnits: Double
+    /// How much more those builds compiled than was estimated for them, smoothed, 1 when they never did. A candidate
+    /// that has under-delivered counts as farther in the next comparison; one that over-delivered is not rewarded, so
+    /// a candidate with history never beats an equal one without.
+    package var calibration: Double
 
     package init(
         id: String,
@@ -41,6 +45,7 @@ package struct CandidateRecord: Codable, Equatable, Sendable, Identifiable {
         lastPickedAt: Double? = nil,
         hits: Int = 0,
         savedUnits: Double = 0,
+        calibration: Double = 1,
     ) {
         self.id = id
         self.slot = slot
@@ -54,5 +59,6 @@ package struct CandidateRecord: Codable, Equatable, Sendable, Identifiable {
         self.lastPickedAt = lastPickedAt ?? createdAt
         self.hits = hits
         self.savedUnits = savedUnits
+        self.calibration = calibration
     }
 }

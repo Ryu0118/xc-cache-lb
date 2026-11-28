@@ -22,8 +22,8 @@ package struct RankedOption: Equatable, Sendable {
         self.resident = resident
     }
 
-    /// The estimated work left, in source files.
+    /// The estimated work left, in source files, scaled by how this candidate's earlier starts turned out.
     package var cost: Double {
-        min(estimate.units + actionUnits, estimate.total)
+        min(estimate.units * (candidate?.calibration ?? 1) + actionUnits, estimate.total)
     }
 }

@@ -46,13 +46,19 @@ from whichever candidate suits them.
      edges are learned from earlier builds' logs (`knowledge.json`), and fall back to folders when nothing is known;
    - a changed project file, package manifest or `.xcconfig` costs half the tree; a changed resource costs 0.3;
      documents cost nothing;
-   - an action that does more than the candidate's builds (tests after a plain build) adds a share.
+   - an action that does more than the candidate's builds (tests after a plain build) adds a share;
+   - **what earlier builds actually did**: every successful start from a candidate compares the source files the build
+     compiled with the estimate. A candidate that kept compiling more than estimated is ranked up to 3 times farther
+     (smoothed); one that compiled less is not rewarded, so history never lets one candidate beat an equal one.
 4. **Choosing.** The option with the least work left wins. Options within 1% of the best (at least half a file) are
    treated as equal, and then a candidate from the build's own worktree wins, then the newer and the more often used. A
    cold slot is always an option; with no candidate it is the emptier slot.
 
 Same worktree is therefore a tie-breaker, never a preference. Nothing selects by recency, slot number, worktree name,
 commit distance or the number of changed files alone.
+
+`xc-cache-lb plan` also shows about how long an option takes: the work left times the seconds per compiled file of the
+largest recorded build. Durations are shown, not ranked on, and are only as good as that one build.
 
 ## Constraints that remain
 
@@ -73,8 +79,11 @@ commit distance or the number of changed files alone.
 Per repository, candidates are limited by count (`XC_CACHE_LB_MAX_CANDIDATES`, `XC_CACHE_LB_MAX_PER_SLOT`), by age
 without being picked (`XC_CACHE_LB_MAX_AGE_DAYS`) and by a free-space floor (`XC_CACHE_LB_MIN_FREE_GB`). Pruning runs
 after every saved build and with `xc-cache-lb prune`. It removes the least valuable first, where value is hits and the
-work they saved, halved every 3 days unused. The newest candidate of each build key is kept while the limits allow, and
-the limits always win. A candidate a running build holds (a lease owned by a pid and its start time) is never removed.
+work they saved, halved every 3 days unused and divided by four for each newer candidate of the same worktree at the
+same slot, so one worktree iterating cannot push the others out. Folders left by a publish that crashed are removed
+after an hour. The newest candidate of each build key is kept while the limits allow, and
+the limits always win. A candidate a running build holds (a lease owned by a pid and its start time) is never removed:
+leases are taken and candidates removed under one per-repository lock, so a candidate is either seen as held or gone.
 Below the free-space floor one candidate is removed per run, since what a clone frees cannot be known in advance.
 
 ## Settings
@@ -87,7 +96,7 @@ Below the free-space floor one candidate is removed per run, since what a clone 
 | `XC_CACHE_LB_MAX_CANDIDATES` | 12                                | Candidates kept per repository.                           |
 | `XC_CACHE_LB_MAX_PER_SLOT`   | 4                                 | Candidates kept at one slot's path.                       |
 | `XC_CACHE_LB_MAX_AGE_DAYS`   | 14                                | Days a candidate is kept without being picked.            |
-| `XC_CACHE_LB_MIN_FREE_GB`    | 20                                | Free space the volume keeps.                              |
+| `XC_CACHE_LB_MIN_FREE_GB`    | 10                                | Free space the volume keeps.                              |
 
 `xc-cache-lb` keeps its own root and does not read or write `xcslot`'s slots. Per-repository `.xcslot.json`
 (`prepare` steps, `includeIgnored`) is honoured as for `xcslot`.

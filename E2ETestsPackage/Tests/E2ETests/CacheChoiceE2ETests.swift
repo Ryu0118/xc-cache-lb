@@ -23,6 +23,13 @@ struct CacheChoiceE2ETests {
         output.split(separator: "\n").filter { $0.hasPrefix("SwiftCompile ") }.count
     }
 
+    private func knowledge(home: String) throws -> [String: Any] {
+        let root = home + "/lb"
+        let folder = try #require(try FileManager.default.contentsOfDirectory(atPath: root).first { FileManager.default.fileExists(atPath: "\(root)/\($0)/knowledge.json") })
+        let data = try #require(FileManager.default.contents(atPath: "\(root)/\(folder)/knowledge.json"))
+        return try #require(JSONSerialization.jsonObject(with: data) as? [String: Any])
+    }
+
     private func chosen(_ plan: BinaryResult) throws -> String? {
         let line = try #require(plan.stdout.split(separator: "\n").last)
         let data = try #require(JSONSerialization.jsonObject(with: Data(line.utf8)) as? [String: Any])["data"] as? [String: Any]
@@ -48,6 +55,12 @@ struct CacheChoiceE2ETests {
         let cold = try await lb.run(Self.build, in: a)
         #expect(cold.code == 0, "\(cold.stdout.suffix(2000))")
         #expect(compiled(cold.stdout) > 0)
+
+        // What the build's log taught: with the slot under /private/var and the worktree under /var, a path that did not
+        // match would leave this empty and every estimate would silently use the folder fallback.
+        let learned = try knowledge(home: home)
+        #expect((learned["fileTargets"] as? [String: String])?["Sources/Greeter/Greeter.swift"] == "Greeter")
+        #expect(!((learned["dependencies"] as? [String: Any])?.isEmpty ?? true))
 
         try workspace.write(b, ["Sources/Greeter/Greeter.swift": "public func greeting(_ name: String) -> String { \"good day, \" + name }\n"])
         let reused = try await lb.run(Self.build, in: b)

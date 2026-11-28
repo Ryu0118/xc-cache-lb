@@ -9,7 +9,8 @@ enum PlanRendering {
             let mark = option.chosen ? "→" : " "
             let source = option.candidate.map { "candidate \($0) (from \(option.candidateWorktree ?? "?"))" } ?? "cold start"
             let state = option.busy ? " [busy]" : ""
-            return "\(mark) slot \(option.slot)\(state): \(source): about \(Int(option.estimatedFiles)) of \(Int(option.totalFiles)) files to compile, \(option.changedFiles) differ"
+            let seconds = option.estimatedSeconds.map { ", about \(Int($0))s" } ?? ""
+            return "\(mark) slot \(option.slot)\(state): \(source): about \(Int(option.estimatedFiles)) of \(Int(option.totalFiles)) files to compile\(seconds), \(option.changedFiles) differ"
         }
         return (header + lines).joined(separator: "\n")
     }

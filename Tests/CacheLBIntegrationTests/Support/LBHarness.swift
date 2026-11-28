@@ -142,3 +142,14 @@ extension LBHarness {
         return CandidateLeases(lock: lock, layout: layout, fileManager: FileManager.default)
     }
 }
+
+extension LBHarness {
+    /// Takes the repository's prune lock, as a pruner deciding what to remove does, and returns how to give it back.
+    func holdPruneLock(repository: String) throws -> @Sendable () -> Void {
+        let folder = try repositoryFolder()
+        let lock = DirectoryLock(fileManager: FileManager.default, processes: SysctlProcessTable(), clock: SystemClock(), pid: ProcessInfo.processInfo.processIdentifier)
+        let path = folder.appending("prune.lock")
+        #expect(lock.tryLock(path, label: "test pruner"))
+        return { lock.unlock(path) }
+    }
+}

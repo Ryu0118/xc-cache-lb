@@ -34,7 +34,7 @@ package struct CacheLBSettings: Equatable, Sendable {
             maxCandidates: number("XC_CACHE_LB_MAX_CANDIDATES", 1 ... 1000, 12),
             maxPerSlot: number("XC_CACHE_LB_MAX_PER_SLOT", 1 ... 1000, 4),
             maxAgeDays: Double(number("XC_CACHE_LB_MAX_AGE_DAYS", 1 ... 3650, 14)),
-            minFreeBytes: Int64(number("XC_CACHE_LB_MIN_FREE_GB", 0 ... 100_000, 20)) << 30,
+            minFreeBytes: Int64(number("XC_CACHE_LB_MIN_FREE_GB", 0 ... 100_000, 10)) << 30,
         )
         return try CacheLBSettings(
             root: variables["XC_CACHE_LB_HOME"] ?? environment.home.appending("Library", "Developer", "xc-cache-lb"),

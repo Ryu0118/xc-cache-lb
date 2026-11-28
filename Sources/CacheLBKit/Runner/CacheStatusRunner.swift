@@ -25,7 +25,7 @@ package struct CacheStatusRunner: Sendable {
             repository: context.repository.main,
             directory: context.repository.directory,
             slots: context.layout.slots(count: settings.slots).map { slot(parts, $0) },
-            candidates: records.map { info($0, parts: parts, planner: planner) },
+            candidates: records.map { info($0, among: records, parts: parts, planner: planner) },
             maxCandidates: settings.policy.maxCandidates,
             pending: parts.pruner.plan().map { "\($0.id) (\($0.reason.rawValue))" },
         )
@@ -42,12 +42,12 @@ package struct CacheStatusRunner: Sendable {
         )
     }
 
-    private func info(_ record: CandidateRecord, parts: ExecutionParts, planner: EvictionPlanner) -> CandidateInfo {
+    private func info(_ record: CandidateRecord, among records: [CandidateRecord], parts: ExecutionParts, planner: EvictionPlanner) -> CandidateInfo {
         CandidateInfo(
             id: record.id, slot: record.slot, worktree: record.worktree, head: record.head,
             builds: record.keys.map(\.description).sorted(),
             created: Self.iso(record.createdAt), lastPicked: Self.iso(record.lastPickedAt),
-            hits: record.hits, value: (planner.value(of: record) * 100).rounded() / 100, inUse: parts.leases.isHeld(record.id),
+            hits: record.hits, value: (planner.value(of: record, among: records) * 100).rounded() / 100, inUse: parts.leases.isHeld(record.id),
         )
     }
 

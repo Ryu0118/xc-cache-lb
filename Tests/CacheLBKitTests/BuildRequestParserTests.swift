@@ -41,4 +41,14 @@ struct BuildRequestParserTests {
     func collectsActions(words: [String]) {
         #expect(parser.parse(["-scheme", "App"] + words).actions == Set(words))
     }
+
+    @Test("Options that only change how tests run never make a candidate incompatible", arguments: [
+        ["-only-testing", "AppTests/Login"], ["-skip-testing", "AppTests/Slow"], ["-test-iterations", "3"],
+        ["-parallel-testing-enabled", "NO"], ["-parallel-testing-worker-count", "2"], ["-retry-tests-on-failure"],
+        ["-test-timeouts-enabled", "YES"], ["-only-test-configuration", "English"], ["-collect-test-diagnostics", "never"],
+        ["-xctestrun", "/tmp/a.xctestrun"], ["-testLanguage", "ja"],
+    ])
+    func optionsThatOnlyChangeTestRunsAreIrrelevant(extra: [String]) {
+        #expect(parser.parse(["-scheme", "App"] + extra + ["test"]).key == parser.parse(["-scheme", "App", "test"]).key)
+    }
 }

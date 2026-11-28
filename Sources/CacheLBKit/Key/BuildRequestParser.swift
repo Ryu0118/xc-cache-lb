@@ -18,11 +18,18 @@ package struct BuildRequestParser: Sendable {
     /// Options that take a value and change nothing that is built.
     private static let valuedButIrrelevant: Set = [
         "derivedDataPath", "resultBundlePath", "resultStreamPath", "archivePath", "exportPath", "exportOptionsPlist",
-        "clonedSourcePackagesDirPath", "packageCachePath", "jobs", "destination-timeout",
+        "clonedSourcePackagesDirPath", "packageCachePath", "jobs", "destination-timeout", "only-testing", "skip-testing",
+        "only-test-configuration", "skip-test-configuration", "test-iterations", "parallel-testing-worker-count",
+        "maximum-parallel-testing-workers", "maximum-concurrent-test-device-destinations",
+        "maximum-concurrent-test-simulator-destinations", "default-test-execution-time-allowance",
+        "maximum-test-execution-time-allowance", "collect-test-diagnostics", "testLanguage", "testRegion", "xctestrun",
+        "testProductsPath", "test-enumeration-style", "test-enumeration-format", "test-enumeration-output-path",
     ]
     /// Options that change nothing that is built.
     private static let irrelevant: Set = [
         "quiet", "verbose", "json", "parallelizeTargets", "allowProvisioningUpdates", "showBuildTimingSummary", "skipPackageUpdates",
+        "retry-tests-on-failure", "run-tests-until-failure", "skipUnavailableActions", "test-timeouts-enabled",
+        "parallel-testing-enabled", "test-repetition-relaunch-enabled", "onlyUsePackageVersionsFromResolvedFile",
     ]
 
     private let currentDirectory: String

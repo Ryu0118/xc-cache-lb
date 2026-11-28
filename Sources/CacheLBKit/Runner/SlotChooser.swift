@@ -6,6 +6,8 @@ import XcslotKit
 package struct SlotChooser: Sendable {
     private static let pollMilliseconds = 2000
     private static let remindMilliseconds = 60000.0
+    private static let pruneLockAttempts = 100
+    private static let pruneLockPollMilliseconds = 20
 
     private let layout: LBLayout
     private let store: CandidateStore
@@ -43,7 +45,7 @@ package struct SlotChooser: Sendable {
     ) async throws -> SlotPlacement {
         var nextNotice = 0.0
         while true {
-            if let placement = try attempt(build, knowledge: knowledge, slots: slots, label: label) {
+            if let placement = try await attempt(build, knowledge: knowledge, slots: slots, label: label) {
                 return placement
             }
             let waited = clock.now() - wait.startedAt
@@ -60,7 +62,7 @@ package struct SlotChooser: Sendable {
 
     /// One look at the slots: the best option among the free ones, taken. Nil when none is free or the best was lost
     /// to another build a moment earlier, which is a reason to look again, not to wait.
-    private func attempt(_ build: PreparedBuild, knowledge: BuildKnowledge, slots: Int, label: String) throws -> SlotPlacement? {
+    private func attempt(_ build: PreparedBuild, knowledge: BuildKnowledge, slots: Int, label: String) async throws -> SlotPlacement? {
         let stored = store.all()
         let residency = ResidencyStore(fileManager: fileManager)
         let free = layout.slots(count: slots).filter { lock.holder(of: $0.lock) == nil }.map { slot in
@@ -73,14 +75,14 @@ package struct SlotChooser: Sendable {
         let ranked = CandidateSelector(knowledge: knowledge).rank(build.selection, slots: free, candidates: stored)
         for option in ranked {
             let slot = SlotPaths(repositoryDirectory: layout.repository.directory, number: option.slot)
-            if let placement = try take(slot, option: option, label: label) {
+            if let placement = try await take(slot, option: option, label: label) {
                 return placement
             }
         }
         return nil
     }
 
-    private func take(_ slot: SlotPaths, option: RankedOption, label: String) throws -> SlotPlacement? {
+    private func take(_ slot: SlotPaths, option: RankedOption, label: String) async throws -> SlotPlacement? {
         try fileManager.createDirectory(atPath: slot.directory, withIntermediateDirectories: true)
         guard lock.tryLock(slot.lock, label: label) else {
             return nil
@@ -88,12 +90,24 @@ package struct SlotChooser: Sendable {
         guard let candidate = option.candidate else {
             return SlotPlacement(slot: slot, option: option, lease: nil)
         }
-        // Pruning may have removed the candidate between choosing and leasing; then this option is gone, not the slot.
-        guard let lease = try leases.acquire(candidate.id, label: label) else {
+        // A pruner decides and removes under this lock, so a lease taken under it is either seen by the pruner or
+        // finds the candidate gone; it is never taken on a candidate that is being removed.
+        guard let lease = try await leaseUnderPruneLock(candidate.id, label: label) else {
             lock.unlock(slot.lock)
             return nil
         }
         return SlotPlacement(slot: slot, option: option, lease: lease)
+    }
+
+    private func leaseUnderPruneLock(_ id: String, label: String) async throws -> String? {
+        for _ in 0 ..< Self.pruneLockAttempts {
+            if lock.tryLock(layout.pruneLock, label: "lease") {
+                defer { lock.unlock(layout.pruneLock) }
+                return try leases.acquire(id, label: label)
+            }
+            await clock.sleep(milliseconds: Self.pruneLockPollMilliseconds)
+        }
+        return nil
     }
 
     private func busy(waited: Double, wait: WaitPolicy, slots: [SlotPaths]) -> XcslotError {

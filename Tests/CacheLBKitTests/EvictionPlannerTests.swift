@@ -72,4 +72,21 @@ struct EvictionPlannerTests {
         #expect(plan.count == 2)
         #expect(plan.allSatisfy { $0.reason == .slotOverCapacity && $0.id.hasPrefix("s1") })
     }
+
+    @Test("One worktree's stream of builds does not push another worktree's candidate out of the slot")
+    func iteratingWorktreeDoesNotCrowdOutOthers() {
+        func own(_ id: String, ageDays: Double) -> CandidateRecord {
+            CandidateRecord(
+                id: id, slot: 1, worktree: "/w/a", head: "h", keys: [debug], actions: ["build"],
+                createdAt: Self.now - ageDays * Self.day, buildMilliseconds: 1, compiledFiles: 1,
+            )
+        }
+        let other = CandidateRecord(
+            id: "other", slot: 1, worktree: "/w/b", head: "h", keys: [debug], actions: ["build"],
+            createdAt: Self.now - 4 * Self.day, buildMilliseconds: 1, compiledFiles: 1,
+        )
+        let records = [own("a1", ageDays: 3), own("a2", ageDays: 2), own("a3", ageDays: 1), own("a4", ageDays: 0), other]
+        let plan = planner(StoragePolicy(maxCandidates: 9, maxPerSlot: 4)).plan(records, leased: [])
+        #expect(plan.map(\.id) == ["a1"])
+    }
 }

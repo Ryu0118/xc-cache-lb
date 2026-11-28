@@ -6,7 +6,9 @@ struct SlotStart {
     let build: PreparedBuild
     let placement: SlotPlacement
 
-    func begin() throws {
+    /// Starts the slot and returns the candidate it now holds, which is nil for a cold start, including one that a
+    /// failed restore fell back to.
+    func begin() throws -> CandidateRecord? {
         let slot = placement.slot
         let path = parts.layout.residency(of: slot)
         let current = parts.residency.read(at: path)
@@ -17,19 +19,20 @@ struct SlotStart {
         guard let target else {
             parts.restorer.empty(slot)
             note("starting cold (nothing saved fits this build)")
-            return
+            return nil
         }
-        try countPick(of: target)
         if current.intact == target.id {
             note("still holds candidate \(target.id); \(summary)")
-            return
+            return target
         }
         do {
             try parts.restorer.restore(target.id, into: slot)
             note("restored candidate \(target.id) from \(target.worktree); \(summary)")
+            return target
         } catch {
             parts.restorer.empty(slot)
             note("could not restore candidate \(target.id) (\(error)); starting cold")
+            return nil
         }
     }
 
@@ -41,13 +44,5 @@ struct SlotStart {
 
     private func note(_ line: String) {
         parts.dependencies.reporter.note("slot \(placement.slot.number): \(line)")
-    }
-
-    private func countPick(of record: CandidateRecord) throws {
-        var picked = record
-        picked.hits += 1
-        picked.lastPickedAt = parts.dependencies.clock.now()
-        picked.savedUnits += max(0, placement.option.estimate.total - placement.option.cost)
-        try parts.store.update(picked)
     }
 }

@@ -118,4 +118,23 @@ struct CandidateSelectorTests {
         #expect(ranked.first?.candidate?.id == "nearer")
         #expect(ranked.first(where: { $0.candidate?.id == "newer" })?.cost == ranked.first.map { $0.cost + 1 })
     }
+
+    @Test("A candidate whose earlier starts compiled far more than estimated is ranked farther than an equal one")
+    func pastOvershootCountsAgainstACandidate() throws {
+        let reliable = SelectionFixture.stored("reliable", slot: 1, edits: coreEdit, createdAt: 1000)
+        let disappointing = SelectionFixture.stored("disappointing", slot: 2, edits: coreEdit, createdAt: 9000, calibration: 3)
+        let request = SelectionFixture.request(coreEdit.merging(["Sources/UI/File1.swift": "ui"]) { $1 })
+        let ranked = selector.rank(request, slots: SelectionFixture.free(1, 2), candidates: [reliable, disappointing])
+        #expect(ranked.first?.candidate?.id == "reliable")
+        let slower = try #require(ranked.first { $0.candidate?.id == "disappointing" })
+        #expect(slower.cost > ranked[0].cost)
+    }
+
+    @Test("History never rewards: a calibration of 1 and the default rank the same")
+    func historyDoesNotReward() {
+        let fresh = SelectionFixture.stored("fresh", slot: 1)
+        let used = SelectionFixture.stored("used", slot: 2, calibration: 1)
+        let ranked = selector.rank(SelectionFixture.request(), slots: SelectionFixture.free(1, 2), candidates: [fresh, used])
+        #expect(ranked[0].cost == ranked[1].cost)
+    }
 }

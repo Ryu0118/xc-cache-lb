@@ -43,11 +43,13 @@ package struct CandidatePruner: Sendable {
         guard lock.tryLock(layout.pruneLock, label: "prune") else {
             return []
         }
-        defer { lock.unlock(layout.pruneLock) }
         let evictions = plan()
         for eviction in evictions {
             store.remove(eviction.id)
         }
+        store.removeAbandoned(now: clock.now())
+        // Deleting is slow and needs no lock: what was moved to the trash is out of reach of every build.
+        lock.unlock(layout.pruneLock)
         store.emptyTrash()
         return evictions
     }
