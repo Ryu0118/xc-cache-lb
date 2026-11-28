@@ -1,0 +1,52 @@
+// swift-tools-version: 6.2
+
+import PackageDescription
+
+let package = Package(
+    name: "xcslot",
+    platforms: [
+        .macOS(.v15),
+    ],
+    products: [
+        .executable(name: "xcslot", targets: ["xcslot"]),
+    ],
+    dependencies: [
+        .package(url: "https://github.com/apple/swift-argument-parser", from: "1.8.2"),
+        .package(url: "https://github.com/Ryu0118/FileManagerProtocol", from: "0.1.0"),
+        .package(url: "https://github.com/Ryu0118/ProcessRunning", from: "0.3.0"),
+        .package(url: "https://github.com/swiftlang/swift-subprocess", from: "1.0.0"),
+    ],
+    targets: [
+        .executableTarget(
+            name: "xcslot",
+            dependencies: ["XcslotCLI"]
+        ),
+        .target(
+            name: "XcslotCLI",
+            dependencies: [
+                "XcslotKit",
+                .product(name: "ArgumentParser", package: "swift-argument-parser"),
+            ]
+        ),
+        .target(
+            name: "XcslotKit",
+            dependencies: [
+                .product(name: "FileManagerProtocol", package: "FileManagerProtocol"),
+                .product(name: "ProcessRunning", package: "ProcessRunning"),
+                .product(name: "Subprocess", package: "swift-subprocess"),
+            ]
+        ),
+        .testTarget(
+            name: "XcslotKitTests",
+            dependencies: ["XcslotKit"]
+        ),
+        .testTarget(
+            name: "XcslotKitIntegrationTests",
+            dependencies: ["XcslotKit"]
+        ),
+        .testTarget(
+            name: "XcslotCLITests",
+            dependencies: ["XcslotCLI", "XcslotKit"]
+        ),
+    ]
+)

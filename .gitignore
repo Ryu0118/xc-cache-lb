@@ -4,3 +4,6 @@ dist/
 .DS_Store
 *.bun-build
 scripts/art/bezel.png
+.build/
+.swiftpm/
+.mise.local.toml
