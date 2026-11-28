@@ -46,7 +46,10 @@ from whichever candidate suits them.
      edges are learned from earlier builds' logs (`knowledge.json`), and fall back to folders when nothing is known;
    - a changed project file, package manifest or `.xcconfig` costs half the tree; a changed resource costs 0.3;
      documents cost nothing;
-   - an action that does more than the candidate's builds (tests after a plain build) adds a share;
+   - restoring a candidate costs a little (1% of a cold build) when the slot does not already hold it: on a large package
+  graph Xcode plans the build again after a restore (see the measurements below), so among near-equal options the one
+  the slot holds wins;
+- an action that does more than the candidate's builds (tests after a plain build) adds a share;
    - **what earlier builds actually did**: every successful start from a candidate compares the source files the build
      compiled with the estimate. A candidate that kept compiling more than estimated is ranked up to 3 times farther
      (smoothed); one that compiled less is not rewarded, so history never lets one candidate beat an equal one.
@@ -59,6 +62,38 @@ commit distance or the number of changed files alone.
 
 `xc-cache-lb plan` also shows about how long an option takes: the work left times the seconds per compiled file of the
 largest recorded build. Durations are shown, not ranked on, and are only as good as that one build.
+
+## Measured on a real project
+
+A workspace of 3,129 Swift files in 14 local packages, the `AppFeature` scheme, iOS Simulator, Xcode 27.2: a cold build
+compiles 3,277 Swift files (the project's and its dependencies'). Counts are Swift files compiled, not seconds: the Mac
+was under a load average of 30 to 170 from other work. One slot; B is `HEAD~10` (43 Swift files differ from A), C is
+`HEAD~25` (74 differ), and the last build is A with an uncommitted public symbol added to a shared module.
+
+| Build              | xcslot | xc-cache-lb | xc-cache-lb started from                         |
+| ------------------ | -----: | ----------: | ------------------------------------------------ |
+| A (cold)           |  3,277 |       3,277 | nothing                                          |
+| B                  |    246 |         246 | A                                                |
+| A again            |    243 |           0 | A's own candidate (restored)                     |
+| C                  |    693 |         596 | B's candidate (A's would have compiled 693)      |
+| A + uncommitted    |  1,096 |       1,061 | A's candidate (B's: 1,068; C's: 1,096)           |
+| after the cold one |  2,278 |       1,903 |                                                  |
+
+- **The choice was the best of the options in both cases that had a choice.** The estimate ranked them the same way the
+  builds did. The estimate is not accurate in size: it said 351 against 1,189 files for C and the builds said 596
+  against 693, and for the shared-module edit it said 275 against a real 1,061, because a new public symbol makes
+  almost every dependent recompile and the estimator only counts a quarter of them. Two comparisons are a small sample.
+- **A restored candidate is planned again; a slot that holds it is not.** A build of unchanged A after a restore
+  printed a new build description (the same signature as A's first build) and took 138 s; the same build with the slot
+  already holding A planned nothing and took 45 s. A 12-file toy package does not show it. xcslot planned in 4 of the 5
+  builds, xc-cache-lb in all 5, so it does not save planning. This is why a restore is charged in the estimate.
+- **Disk.** The first candidate cost about 1.1 GB on top of the 13.4 GB the slot itself takes; each later one cost the
+  blocks that differ from its neighbour (0.7 to 3.2 GB here). The volume was shared with other work, so these are
+  indications, not totals.
+- Getting this project to build at all needed its ignored inputs in the slot (`Packages/ScipioPackage/XCFrameworks`,
+  the generated `Generated/` folders and the OpenAPI specs) through `sync.includeIgnored`, XCFrameworks built with the
+  installed Xcode, and specs generated from the worktree's own `workers/`. A worktree whose generated files are older
+  than its sources fails to build in either tool.
 
 ## Constraints that remain
 

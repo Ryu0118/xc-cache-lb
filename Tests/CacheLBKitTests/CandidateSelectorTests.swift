@@ -28,9 +28,12 @@ struct CandidateSelectorTests {
     func rebuildOfAnUnchangedTree() throws {
         let a = SelectionFixture.stored("a", slot: 1, worktree: "/work/a")
         let b = SelectionFixture.stored("b", slot: 2, edits: coreEdit)
-        let chosen = try #require(selector.choose(SelectionFixture.request(worktree: "/work/a"), slots: SelectionFixture.free(1, 2), candidates: [a, b]))
+        let chosen = try #require(selector.choose(SelectionFixture.request(worktree: "/work/a"), slots: [FreeSlot(number: 1, resident: "a"), FreeSlot(number: 2)], candidates: [a, b]))
         #expect(chosen.candidate?.id == "a")
         #expect(chosen.cost == 0)
+        let restored = try #require(selector.choose(SelectionFixture.request(worktree: "/work/a"), slots: SelectionFixture.free(1, 2), candidates: [a, b]))
+        #expect(restored.candidate?.id == "a")
+        #expect(restored.cost == restored.estimate.total * RankedOption.restoreShare)
     }
 
     @Test("A rebuild moves to another candidate when the tree has since come closer to it")
@@ -136,5 +139,29 @@ struct CandidateSelectorTests {
         let used = SelectionFixture.stored("used", slot: 2, calibration: 1)
         let ranked = selector.rank(SelectionFixture.request(), slots: SelectionFixture.free(1, 2), candidates: [fresh, used])
         #expect(ranked[0].cost == ranked[1].cost)
+    }
+
+    @Test("A candidate the slot already holds beats a slightly better one that would have to be restored")
+    func residentWinsOverASlightlyBetterRestore() throws {
+        let held = SelectionFixture.stored("held", slot: 1, edits: coreEdit, createdAt: 1000)
+        let better = SelectionFixture.stored("better", slot: 2, edits: ["Sources/Core/File1.swift": "core-edit"], createdAt: 9000)
+        // `better` is 3 files nearer (1 changed file against 2), a tenth of the tree: more than a restore costs.
+        let slots = [FreeSlot(number: 1, resident: "held"), FreeSlot(number: 2)]
+        let far = try #require(selector.choose(SelectionFixture.request(["Sources/Core/File1.swift": "core-edit"]), slots: slots, candidates: [held, better]))
+        #expect(far.candidate?.id == "better")
+        // Equal files left: staying put saves the restore.
+        let equalBetter = SelectionFixture.stored("equal", slot: 2, edits: coreEdit, createdAt: 9000)
+        let tie = try #require(selector.choose(SelectionFixture.request(coreEdit), slots: slots, candidates: [held, equalBetter]))
+        #expect(tie.candidate?.id == "held")
+        #expect(tie.resident)
+    }
+
+    @Test("Restoring costs a candidate a little, and a resident one nothing")
+    func restoreIsCharged() throws {
+        let stored = SelectionFixture.stored("a", slot: 1)
+        let restored = try #require(selector.rank(SelectionFixture.request(), slots: [FreeSlot(number: 1)], candidates: [stored]).first)
+        let resident = try #require(selector.rank(SelectionFixture.request(), slots: [FreeSlot(number: 1, resident: "a")], candidates: [stored]).first)
+        #expect(resident.cost == 0)
+        #expect(restored.cost == restored.estimate.total * RankedOption.restoreShare)
     }
 }
