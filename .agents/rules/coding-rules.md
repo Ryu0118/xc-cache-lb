@@ -29,16 +29,19 @@ the exception is recorded there.
 
 ```text
 Sources/xcslot/       @main composition root only
-Sources/XcslotCLI/    ArgumentParser commands, presenters, live adapters to the outside world
-Sources/XcslotKit/    Runners, capability protocols, and every rule of the product
+Sources/XcslotCLI/    ArgumentParser commands, presenters, and the live context that wires everything together
+Sources/XcslotKit/    Runners, capability protocols with their live adapters, and every rule of the product
 ```
 
 - `Sources/xcslot/` contains `@main` and nothing else: it hands control to the CLI target. No `ParsableCommand`s here.
-- `Sources/XcslotCLI/` (library) holds the ArgumentParser commands, the output presenters, and the live adapters to
-  the outside world (child processes, the process table, standard streams). It has its own `XcslotCLITests` target.
+- `Sources/XcslotCLI/` (library) holds the ArgumentParser commands, the output presenters, the standard streams, and
+  the live `CLIContext`, the one place that reads `ProcessInfo` and wires the Kit's live adapters together. It has its
+  own `XcslotCLITests` target.
   CLI commands may translate parsed arguments into Kit requests, call one injected Runner, and present its result;
   they must not implement or sequence use-case logic.
-- `Sources/XcslotKit/` holds all use-case logic and workflow sequencing in Runners. It never parses `argv`, calls
+- `Sources/XcslotKit/` holds all use-case logic and workflow sequencing in Runners, the capability protocols they
+  depend on, and the live adapters of those protocols (`Git`, `SubprocessToolRunner`, `SubprocessChildRunner`,
+  `SysctlProcessTable`, `SystemClock`), built on ProcessRunning and FileManagerProtocol. It never parses `argv`, calls
   `exit`, prints, or reads `ProcessInfo` / `FileManager.default` inside methods.
 - Dependencies point one way: `xcslot -> XcslotCLI -> XcslotKit`. The Kit never imports ArgumentParser.
 - Add a lower-level module (for example a `Core`) only when something other than the Kit needs its types.
@@ -51,8 +54,8 @@ Sources/XcslotKit/    Runners, capability protocols, and every rule of the produ
 - Do not orchestrate use-case steps in a CLI command. Taking a slot, syncing, preparing, running, writing back and
   handing out products is one sequence, and it belongs in `SlotRunner`.
 - One `package struct <UseCase>Runner: Sendable` per use case.
-  - Stored dependencies are `private let x: any P`; the initializer takes `some P` with the live implementation as
-    the default argument when the live implementation lives in the Kit.
+  - Stored dependencies are `private let x: any P`; the initializer takes `some P`. The composition root supplies the
+    live implementations, bundled in `SlotDependencies`, so a test swaps any one of them.
   - `func run(...) async throws -> <Outcome>` returns a value. The Runner does not print. Progress that must stream
     is reported through an injected reporter protocol.
   - Finite outcomes, modes, and error classes are `enum`s.

@@ -7,7 +7,7 @@ rules:
   doc: .agents/rules/lint-and-format.md
   message: A lint or format config changed; update .agents/rules/lint-and-format.md
     to match.
-  checksum: cf7c55b5231864bc8403f7c4222f7257738103e71ac0e99267c6ca42ef5b316e
+  checksum: ffccc282868796b9ad14f8822095c9a92594c1c7987fa7f4d59dafb855e63aa8
 - name: rules-workflow
   sources:
   - .gitnagg.yml
@@ -17,3 +17,62 @@ rules:
   doc: .agents/rules/workflow.md
   message: A commit gate or hook changed; update .agents/rules/workflow.md to match.
   checksum: be6c0d95dfba25fad025fdfa4df30901190fc6f2ed2d1fbcb0fdeac8c2ebbcc4
+- name: claude-package
+  sources:
+  - Package.swift
+  doc: CLAUDE.md
+  message: Package.swift changed; review the package architecture and dependencies
+    in CLAUDE.md.
+  checksum: 7bdefeea0bcf43f9d5e1dc0e62fa88419b4f61361469b3943b28081b26ab35d9
+- name: claude-mise-tasks
+  sources:
+  - .mise.toml
+  doc: CLAUDE.md
+  message: .mise.toml changed; review the command list in CLAUDE.md.
+  checksum: f89f4d5aecec116fb2889715594ed33940e4b3a70f414e6ad8b2405278ffb5e2
+- name: readme-commands
+  sources:
+  - Sources/XcslotCLI/Commands/XcodebuildCommand.swift
+  - Sources/XcslotCLI/Commands/RunCommand.swift
+  - Sources/XcslotCLI/Commands/SlotRunOptions.swift
+  - Sources/XcslotCLI/Commands/SlotsListCommand.swift
+  - Sources/XcslotCLI/Commands/SlotsRemoveCommand.swift
+  - Sources/XcslotCLI/Commands/SlotsPruneCommand.swift
+  - Sources/XcslotCLI/Commands/StatusCommand.swift
+  - Sources/XcslotCLI/Commands/DoctorCommand.swift
+  - Sources/XcslotCLI/Commands/SkillCommand.swift
+  doc: docs/reference.md
+  message: The command surface changed; update the commands and options tables in
+    docs/reference.md.
+  checksum: 46a88a4a700e295b14d231ad03a58ec4297266c00579a87d767aba982bb4cd2d
+- name: reference-errors
+  sources:
+  - Sources/XcslotKit/Errors/ErrorCode.swift
+  doc: docs/reference.md
+  message: An error code or its exit status changed; update the error table in docs/reference.md.
+  checksum: e16f98a54be3e9fcc933282b563afa319b9053bf4b1adbb0d86c269004614dc7
+- name: configuration-reference
+  sources:
+  - Sources/XcslotKit/Config/UserConfig.swift
+  - Sources/XcslotKit/Config/ProjectConfig.swift
+  doc: docs/configuration.md
+  message: A config key, default or limit changed; update docs/configuration.md.
+  checksum: abd77ebbc7e555fefc8d06dafef7e09a69b156653ec7440cb1baeedf555ab908
+- name: how-it-works
+  sources:
+  - Sources/XcslotKit/Slot/TreeMirror.swift
+  - Sources/XcslotKit/Slot/TreeWriteBack.swift
+  - Sources/XcslotKit/Slot/SlotAcquirer.swift
+  - Sources/XcslotKit/Xcodebuild/ArgumentRewriter.swift
+  - Sources/XcslotKit/Xcodebuild/ProductsHandOut.swift
+  doc: docs/how-it-works.md
+  message: The slot lifecycle changed; check docs/how-it-works.md still describes
+    it.
+  checksum: afd3c971ba162cd1d53baa44e4c1f2add207a54a8a74e58b284376147824444f
+- name: installation-hook
+  sources:
+  - hooks/xcodebuild.sh
+  - hooks/hooks.json
+  doc: docs/installation.md
+  message: The Claude Code hook changed; check the plugin section of docs/installation.md.
+  checksum: 3ad560c5fcbdcf3183007603c319023ee9dc6358ffcc8c4e52feb734dc1f1b9b
