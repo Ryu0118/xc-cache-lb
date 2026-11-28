@@ -1,0 +1,33 @@
+{
+  "originHash" : "e295900eae46e5f6970392c8572c16c501f3ba8b9e6ea0587e5851f3fd28c375",
+  "pins" : [
+    {
+      "identity" : "processrunning",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/Ryu0118/ProcessRunning",
+      "state" : {
+        "revision" : "fec5971f45d9d9ae140b769acdaa5483c238f6a3",
+        "version" : "0.3.0"
+      }
+    },
+    {
+      "identity" : "swift-subprocess",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/swiftlang/swift-subprocess",
+      "state" : {
+        "revision" : "dbe21bd7dfd4ffef8c32588918542a8abfa1b54c",
+        "version" : "1.0.2"
+      }
+    },
+    {
+      "identity" : "swift-system",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/apple/swift-system",
+      "state" : {
+        "revision" : "640e5755b5826f4437eaeedd366fd776737db62c",
+        "version" : "1.9.0"
+      }
+    }
+  ],
+  "version" : 3
+}
