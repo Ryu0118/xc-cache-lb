@@ -28,38 +28,62 @@ package struct ImpactEstimator: Sendable {
     /// The work left when `changes` are the files that differ.
     package func estimate(changes: [String]) -> ImpactEstimate {
         var sourceChanges: [String: Int] = [:]
+        var scopes: Set<String> = []
         var resourceCost = 0.0
         var global = false
         for path in changes {
             switch InputKind.of(path) {
-            case .global: global = true
+            case .global:
+                if let scope = InputKind.packageScope(of: path) {
+                    scopes.insert(scope)
+                } else {
+                    global = true
+                }
             case .source: sourceChanges[target(of: path), default: 0] += 1
             case .resource: resourceCost += Self.resourceCost
             case .inert: break
             }
         }
         var units = resourceCost + (global ? total * Self.globalShare : 0)
+        var affected = sourceChanges
+        for target in scopes.flatMap(targets(under:)) where affected[target] == nil {
+            units += Double(sizes[target] ?? 0) * Self.globalShare
+            affected[target] = 0
+        }
         var dependents: Set<String> = []
         for (target, count) in sourceChanges {
             let size = Double(sizes[target] ?? count)
             units += min(size, Double(count) * Self.moduleFanout)
+        }
+        for target in affected.keys {
             dependents.formUnion(knowledge.dependents(of: target))
         }
-        units += dependents.subtracting(sourceChanges.keys).reduce(0) { $0 + Double(sizes[$1] ?? 0) * Self.dependentShare }
-        return ImpactEstimate(units: min(units, total), total: total, changedFiles: changes.count, globalChange: global)
+        units += dependents.subtracting(affected.keys).reduce(0) { $0 + Double(sizes[$1] ?? 0) * Self.dependentShare }
+        return ImpactEstimate(units: min(units, total), total: total, changedFiles: changes.count, globalChange: global || !scopes.isEmpty)
+    }
+
+    /// The targets whose files live under `folder`: learned ones, and folder units of files nothing has taught about.
+    private func targets(under folder: String) -> Set<String> {
+        let learned = knowledge.fileTargets.filter { $0.key.hasPrefix(folder + "/") }.values
+        let guessed = sizes.keys.filter { $0.hasPrefix("dir:" + folder + "/") || $0 == "dir:" + folder }
+        return Set(learned).union(guessed)
     }
 
     private func target(of path: String) -> String {
         knowledge.fileTargets[path] ?? Self.folderUnit(of: path)
     }
 
-    /// Without a learned target, a file belongs to its module-sized folder: `Sources/Name`, else the top folder.
+    /// Without a learned target, a file belongs to its module-sized folder: the nearest `Sources/Name` or `Tests/Name`
+    /// at any depth (a local package's targets are `Packages/Pkg/Sources/Name`), else its top two folders.
     static func folderUnit(of path: String) -> String {
         let parts = path.split(separator: "/").map(String.init)
         guard parts.count > 1 else {
             return "dir:."
         }
         let layout: Set = ["Sources", "Source", "Tests", "Modules"]
-        return "dir:" + (layout.contains(parts[0]) && parts.count > 2 ? "\(parts[0])/\(parts[1])" : parts[0])
+        if let at = parts.dropLast(2).firstIndex(where: layout.contains) {
+            return "dir:" + parts[...(at + 1)].joined(separator: "/")
+        }
+        return "dir:" + parts.prefix(parts.count > 2 ? 2 : 1).joined(separator: "/")
     }
 }

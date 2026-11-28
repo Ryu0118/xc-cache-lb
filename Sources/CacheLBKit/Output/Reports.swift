@@ -94,4 +94,8 @@ package struct PruneReport: Codable, Equatable, Sendable {
     package let dryRun: Bool
     /// The candidates removed, or that would be.
     package let removed: [String]
+    /// Folders of repositories removed by `--sweep`: gone, or idle for longer than they keep.
+    package let sweptRepositories: [String]
+    /// Slots removed by `--sweep` from repositories still in use.
+    package let sweptSlots: [String]
 }

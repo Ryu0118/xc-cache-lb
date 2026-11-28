@@ -23,13 +23,22 @@ struct BuildLogDigestTests {
         for line in log.split(separator: "\n") {
             digest.feed(String(line))
         }
-        #expect(digest.fileTargets["Sources/Core/Core.swift"] == "Core")
-        #expect(digest.fileTargets["My Folder/Main.swift"] == "App")
-        #expect(digest.fileTargets["Legacy/x.m"] == "Core")
+        #expect(digest.fileTargets["Sources/Core/Core.swift"] == "Core (App)")
+        #expect(digest.fileTargets["My Folder/Main.swift"] == "App (App)")
+        #expect(digest.fileTargets["Legacy/x.m"] == "Core (App)")
         #expect(digest.compiled.count == 3)
-        #expect(digest.dependencies["App"] == ["Core"])
+        #expect(digest.dependencies["App (App)"] == ["Core (App)"])
         var knowledge = BuildKnowledge()
         knowledge.learn(digest)
-        #expect(knowledge.dependents(of: "Core") == ["App", "App-product"])
+        #expect(knowledge.dependents(of: "Core (App)") == ["App (App)", "App-product (App)"])
+    }
+
+    @Test("The same target name in two projects is two targets")
+    func projectsKeepTargetsApart() {
+        var digest = BuildLogDigest(worktree: "/work/app")
+        digest.feed("SwiftCompile normal arm64 /work/app/Shared/A.swift (in target 'App' from project 'Production')")
+        digest.feed("SwiftCompile normal arm64 /work/app/Shared/B.swift (in target 'App' from project 'Staging')")
+        #expect(digest.fileTargets["Shared/A.swift"] == "App (Production)")
+        #expect(digest.fileTargets["Shared/B.swift"] == "App (Staging)")
     }
 }

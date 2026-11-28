@@ -15,6 +15,7 @@ struct BuildExecution {
         let layout = parts.layout
         let slots = request.slots ?? parts.settings.slots
         try dependencies.fileManager.createDirectory(atPath: parts.settings.root, withIntermediateDirectories: true)
+        _ = await CacheSweeper(dependencies: dependencies, settings: parts.settings, cloner: parts.cloner).sweep()
         try dependencies.fileManager.createDirectory(atPath: layout.repository.directory, withIntermediateDirectories: true)
         let label = "\(request.command.prefix(6).joined(separator: " ").prefix(80)) (\(build.repository.worktree))"
         let wait = WaitPolicy(

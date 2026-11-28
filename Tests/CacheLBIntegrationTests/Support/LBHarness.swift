@@ -153,3 +153,39 @@ extension LBHarness {
         return { lock.unlock(path) }
     }
 }
+
+extension LBHarness {
+    /// Every repository folder under the root, each recognised by its `repo.json`.
+    func repositoryFolders() throws -> [String] {
+        let root = home.appending("lb")
+        return try FileManager.default.contentsOfDirectory(atPath: root).filter {
+            FileManager.default.fileExists(atPath: root.appending($0, "repo.json"))
+        }.sorted().map { root.appending($0) }
+    }
+
+    /// The folder of the repository whose main checkout is named `name`.
+    func folder(ofRepositoryNamed name: String) throws -> String {
+        try #require(repositoryFolders().first { folder in
+            FileManager.default.contents(atPath: folder.appending("repo.json")).map { String(decoding: $0, as: UTF8.self).contains("/\(name)\"") } ?? false
+        })
+    }
+
+    /// Makes everything the repository folder remembers look as if it was last used long ago.
+    func ageEverything(in folder: String) throws {
+        var state = try object(at: folder.appending("1", "state.json"))
+        state["usedAt"] = 1
+        try JSONSerialization.data(withJSONObject: state).write(to: URL(filePath: folder.appending("1", "state.json")))
+        for id in (try? FileManager.default.contentsOfDirectory(atPath: folder.appending("candidates"))) ?? [] where !id.hasPrefix(".") {
+            let meta = folder.appending("candidates", id, "meta.json")
+            var record = try object(at: meta)
+            record["createdAt"] = 1
+            record["lastPickedAt"] = 1
+            try JSONSerialization.data(withJSONObject: record).write(to: URL(filePath: meta))
+        }
+    }
+
+    private func object(at path: String) throws -> [String: Any] {
+        let data = try #require(FileManager.default.contents(atPath: path))
+        return try #require(JSONSerialization.jsonObject(with: data) as? [String: Any])
+    }
+}

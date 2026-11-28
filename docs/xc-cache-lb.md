@@ -86,6 +86,20 @@ the limits always win. A candidate a running build holds (a lease owned by a pid
 leases are taken and candidates removed under one per-repository lock, so a candidate is either seen as held or gone.
 Below the free-space floor one candidate is removed per run, since what a clone frees cannot be known in advance.
 
+## Sweeping what nobody uses
+
+Pruning keeps one repository within its limits, but only runs when that repository builds. A sweep covers the rest,
+once a day at the start of a build and on demand with `xc-cache-lb prune --sweep`:
+
+- a repository whose main checkout is gone loses its slots, candidates and folder (and git forgets the slots, which
+  are worktrees);
+- a repository that nothing built in for longer than its `maxAgeDays` loses everything the same way, since it is only
+  a cache and costs one cold build to bring back;
+- in a repository in use, a slot idle for longer than `maxAgeDays`, or numbered above the slot count and idle for a
+  day, is removed.
+
+A slot with a live lock and a candidate with a live lease are never removed.
+
 ## Settings
 
 Each value comes from, in this order: its environment variable, the repository's `.xcslot.json` (`cacheStorage`, the

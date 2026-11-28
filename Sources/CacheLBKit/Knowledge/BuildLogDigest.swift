@@ -30,7 +30,7 @@ package struct BuildLogDigest: Equatable, Sendable {
             return
         }
         if text.hasPrefix("Target '") {
-            currentTarget = Self.quoted(text, after: "Target '")
+            currentTarget = Self.qualified(text, target: "Target '", project: "' in project '")
             return
         }
         if text.hasPrefix("➜") {
@@ -45,7 +45,7 @@ package struct BuildLogDigest: Equatable, Sendable {
     }
 
     private mutating func recordDependency(_ text: String) {
-        if let current = currentTarget, let dependency = Self.quoted(text, after: "dependency on target '") {
+        if let current = currentTarget, let dependency = Self.qualified(text, target: "dependency on target '", project: "' in project '") {
             dependencies[current, default: []].insert(dependency)
         }
     }
@@ -70,8 +70,20 @@ package struct BuildLogDigest: Equatable, Sendable {
         return words.dropFirst(skipping).first { $0.hasPrefix("/") && !$0.contains("/DerivedData/") }
     }
 
+    /// The target of a compile line, with its project: a workspace with a Production and a Staging project has the
+    /// same target names twice, and they are different targets.
     private static func target(in text: String) -> String? {
-        quoted(text, after: "(in target '")
+        qualified(text, target: "(in target '", project: "' from project '")
+    }
+
+    private static func qualified(_ text: String, target: String, project: String) -> String? {
+        guard let name = quoted(text, after: target) else {
+            return nil
+        }
+        guard let start = text.range(of: target + name + project)?.upperBound, let end = text[start...].firstIndex(of: "'") else {
+            return name
+        }
+        return "\(name) (\(text[start ..< end]))"
     }
 
     private static func quoted(_ text: String, after marker: String) -> String? {
