@@ -7,7 +7,7 @@ struct SkillCommand: AsyncParsableCommand {
         commandName: "skill",
         abstract: "The agent skill that teaches a coding agent to build through xcslot",
         subcommands: [SkillPrintCommand.self, SkillInstallCommand.self],
-        defaultSubcommand: SkillPrintCommand.self
+        defaultSubcommand: SkillPrintCommand.self,
     )
 }
 
@@ -18,7 +18,7 @@ struct SkillPrintCommand: ContextualCommand {
     static let configuration = CommandConfiguration(
         commandName: "print",
         abstract: "Print the skill",
-        discussion: meta.helpText
+        discussion: meta.helpText,
     )
 
     /// Writes the skill text to stdout.
@@ -35,7 +35,7 @@ struct SkillInstallCommand: ContextualCommand {
     static let configuration = CommandConfiguration(
         commandName: "install",
         abstract: "Write the skill into an agent's skills folder as xcslot/SKILL.md",
-        discussion: meta.helpText
+        discussion: meta.helpText,
     )
 
     @Option(name: .customLong("dir"), help: ArgumentHelp("The skills folder, for example ~/.claude/skills.", valueName: "dir"))

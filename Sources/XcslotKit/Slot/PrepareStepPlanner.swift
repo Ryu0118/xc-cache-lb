@@ -5,7 +5,7 @@ import Foundation
 /// project's own.
 package struct PrepareStepPlanner: Sendable {
     private static let tuistManifest = try? NSRegularExpression(
-        pattern: #"(^|/)(Project|Tuist|Workspace|Package)\.swift$|/Tuist/.*\.swift$|Package\.resolved$"#
+        pattern: #"(^|/)(Project|Tuist|Workspace|Package)\.swift$|/Tuist/.*\.swift$|Package\.resolved$"#,
     )
     private static let tuistPackages = try? NSRegularExpression(pattern: #"(^|/)Tuist/Package\.(swift|resolved)$"#)
     private static let miseFiles = ["mise.toml", ".mise.toml", ".tool-versions"]
@@ -31,7 +31,7 @@ package struct PrepareStepPlanner: Sendable {
                 argv: step.run,
                 directory: slotSource,
                 inputs: inputs.map { slotSource.appending($0) },
-                outputs: step.outputs
+                outputs: step.outputs,
             ))
         }
         return steps
@@ -61,7 +61,7 @@ package struct PrepareStepPlanner: Sendable {
                 directory: projectDirectory,
                 inputs: packages.map { slotSource.appending($0) },
                 outputs: [],
-                requires: [projectDirectory.appending("Tuist", ".build")]
+                requires: [projectDirectory.appending("Tuist", ".build")],
             ))
         }
         steps.append(PrepareStep(
@@ -71,7 +71,7 @@ package struct PrepareStepPlanner: Sendable {
             inputs: inProject.filter { matches(Self.tuistManifest, $0) }.map { slotSource.appending($0) },
             // Manifests glob sources, so a file added or removed changes the project without touching a manifest.
             salt: inProject.joined(separator: "\0"),
-            outputs: ["*.xcodeproj", "*.xcworkspace", "Derived"]
+            outputs: ["*.xcodeproj", "*.xcworkspace", "Derived"],
         ))
         return steps
     }

@@ -57,7 +57,8 @@ struct MirrorRun {
     private func removeOne(_ path: String, found: FileEntry, twin: String?) throws -> Bool {
         let fileManager = operations.fileManager
         if let twin, let twinFound = try reader.entry(at: slotSource.appending(twin)),
-           twinFound.inode == found.inode, twinFound.device == found.device {
+           twinFound.inode == found.inode, twinFound.device == found.device
+        {
             let siblings = try fileManager.contentsOfDirectory(atPath: slotSource.appending(twin).parentPath)
             if siblings.contains(twin.lastComponent) {
                 return false

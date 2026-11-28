@@ -36,7 +36,7 @@ package struct PrepareRunner: Sendable {
                     .prepareFailed,
                     "\(step.name) exited \(code)",
                     hint: "The step's own output is above; it ran as: \(step.argv.joined(separator: " "))",
-                    details: ["step": .string(step.name), "exitCode": .int(Int(code))]
+                    details: ["step": .string(step.name), "exitCode": .int(Int(code))],
                 )
             }
             let kept = try restoreMtimes(snapshot)

@@ -24,7 +24,7 @@ package struct ProductsHandOut: Sendable {
         throw XcslotError(
             .usageError,
             "\(destination) exists and was not created by xcslot",
-            hint: "Pass an empty or new directory for the products, or remove this one yourself"
+            hint: "Pass an empty or new directory for the products, or remove this one yourself",
         )
     }
 
@@ -95,7 +95,7 @@ package struct ProductsHandOut: Sendable {
         guard result.code == 0 else {
             throw XcslotError(
                 .syncFailed,
-                "Could not clone \(source) to \(destination): \(result.standardError.trimmingCharacters(in: .whitespacesAndNewlines))"
+                "Could not clone \(source) to \(destination): \(result.standardError.trimmingCharacters(in: .whitespacesAndNewlines))",
             )
         }
     }

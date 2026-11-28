@@ -1,5 +1,5 @@
-import XcslotKit
 import Synchronization
+import XcslotKit
 
 /// Remembers every progress line.
 package final class RecordingReporter: StatusReporting {

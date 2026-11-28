@@ -1,5 +1,5 @@
-@testable import XcslotCLI
 import Testing
+@testable import XcslotCLI
 
 @Suite("Flags that work anywhere on the command line")
 struct GlobalFlagsTests {

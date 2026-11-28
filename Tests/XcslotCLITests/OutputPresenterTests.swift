@@ -1,7 +1,7 @@
 import Foundation
+import Testing
 @testable import XcslotCLI
 @testable import XcslotKit
-import Testing
 
 @Suite("Presenting results: JSON when piped, text in a terminal, and nothing that can rewrite a terminal")
 struct OutputPresenterTests {

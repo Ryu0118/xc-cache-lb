@@ -5,7 +5,7 @@ import Foundation
 /// a lock is only ever released by the process that owns it.
 package struct DirectoryLock: Sendable {
     /// The owner file is written right after `mkdir`; a lock without one for this long lost its owner in between.
-    static let ownerlessGraceMilliseconds = 10_000.0
+    static let ownerlessGraceMilliseconds = 10000.0
 
     private let fileManager: any FileManagerProtocol
     private let processes: any ProcessTable

@@ -1,6 +1,6 @@
 import Foundation
-@testable import XcslotKit
 import Testing
+@testable import XcslotKit
 
 @Suite("docs/reference.md output tables stay in step with what the commands print")
 struct ReferenceDocumentationTests {
@@ -25,7 +25,7 @@ struct ReferenceDocumentationTests {
         let repository = RepositorySlots(repository: "/r", directory: "/d", slots: [
             SlotInfo(
                 number: 1, path: "/p", busy: true, holder: HolderInfo(pid: 1, label: "l", seconds: 2),
-                warmFor: "/w", head: "h", lastUsed: "t", bytes: 3
+                warmFor: "/w", head: "h", lastUsed: "t", bytes: 3,
             ),
         ])
         #expect(try Self.paths(of: repository) == Set(OutputDocumentation.fields(for: "slots list").map(\.path)))
@@ -37,7 +37,7 @@ struct ReferenceDocumentationTests {
         let slot = SlotInfo(number: 1, path: "/p", busy: true, holder: holder, warmFor: "/w", head: "h", lastUsed: "t", bytes: 3)
         let status = StatusReport(
             root: "/s", permits: PermitStatus(max: 3, holders: [holder]),
-            repositories: [RepositorySlots(repository: "/r", directory: "/d", slots: [slot])]
+            repositories: [RepositorySlots(repository: "/r", directory: "/d", slots: [slot])],
         )
         #expect(try Self.paths(of: status) == Set(OutputDocumentation.fields(for: "status").map(\.path)))
     }
@@ -70,7 +70,7 @@ struct ReferenceDocumentationTests {
             let path = prefix + name
             found.insert(path)
             switch child {
-            case let .object(_): collect(child, prefix: path + ".", into: &found)
+            case .object: collect(child, prefix: path + ".", into: &found)
             case let .array(items): items.forEach { collect($0, prefix: path + "[].", into: &found) }
             default: break
             }

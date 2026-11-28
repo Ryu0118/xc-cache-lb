@@ -1,6 +1,6 @@
 import Foundation
-import XcslotTestSupport
 import Testing
+import XcslotTestSupport
 
 @Suite("Builds that wait for a slot or a permit, and the failures that say who holds them")
 struct ContentionTests {
@@ -41,10 +41,10 @@ struct ContentionTests {
         let holder = Task { await harness.run(["run", "--", "sleep", "3"], in: one) }
         try await Task.sleep(for: .milliseconds(1200))
 
-        let capped = await harness.run(["run", "--no-wait", "--", "true"], in: try await harness.scratch.addWorktree(repo, "two"))
+        let capped = try await harness.run(["run", "--no-wait", "--", "true"], in: harness.scratch.addWorktree(repo, "two"))
         #expect(capped.code == 110)
         #expect((capped.error?["message"] as? String)?.contains("maxConcurrent: 1") == true)
-        let asked = await harness.run(["run", "--no-wait", "--slots", "2", "--", "true"], in: try await harness.scratch.addWorktree(repo, "three"))
+        let asked = try await harness.run(["run", "--no-wait", "--slots", "2", "--", "true"], in: harness.scratch.addWorktree(repo, "three"))
         #expect(asked.code == 0)
         #expect(await holder.value.code == 0)
     }

@@ -22,7 +22,7 @@ package struct ArgumentRewriter: Sendable {
             arguments: output,
             directory: slotPath(forWorktreePath: places.currentDirectory),
             derivedDataAsked: found.derivedDataAsked,
-            handOut: found.handOut
+            handOut: found.handOut,
         )
     }
 
@@ -36,11 +36,12 @@ package struct ArgumentRewriter: Sendable {
         at index: Int,
         of arguments: [String],
         into output: inout [String],
-        found: inout Found
+        found: inout Found,
     ) -> Int {
         let argument = arguments[index]
         if index + 1 < arguments.count,
-           let rewritten = rewriteOption(argument, value: arguments[index + 1], derivedDataAsked: &found.derivedDataAsked) {
+           let rewritten = rewriteOption(argument, value: arguments[index + 1], derivedDataAsked: &found.derivedDataAsked)
+        {
             output += rewritten
             return 2
         }

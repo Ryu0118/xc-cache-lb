@@ -1,7 +1,7 @@
-import XcslotTestSupport
 import Foundation
-@testable import XcslotKit
 import Testing
+@testable import XcslotKit
+import XcslotTestSupport
 
 @Suite("Handing built products out of the slot")
 struct ProductsHandOutTests {

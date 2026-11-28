@@ -49,7 +49,7 @@ struct FileEntryReader {
             mtime: ((attributes[.modificationDate] as? Date)?.timeIntervalSince1970 ?? 0) * 1000,
             mode: Double(Self.typeBits(of: kind) | permissions),
             inode: (attributes[.systemFileNumber] as? NSNumber)?.uint64Value ?? 0,
-            device: (attributes[.systemNumber] as? NSNumber)?.intValue ?? 0
+            device: (attributes[.systemNumber] as? NSNumber)?.intValue ?? 0,
         )
     }
 
@@ -73,9 +73,9 @@ struct FileEntryReader {
 
     private static func typeBits(of kind: FileEntry.Kind) -> Int {
         switch kind {
-        case .regular: 0o100_000
-        case .directory: 0o040_000
-        case .symlink: 0o120_000
+        case .regular: 0o100000
+        case .directory: 0o040000
+        case .symlink: 0o120000
         case .other: 0
         }
     }

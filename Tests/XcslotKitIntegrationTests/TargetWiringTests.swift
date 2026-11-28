@@ -1,5 +1,5 @@
-import XcslotTestSupport
 import Testing
+import XcslotTestSupport
 
 @Suite("Target wiring: the test target links and runs")
 struct TargetWiringTests {

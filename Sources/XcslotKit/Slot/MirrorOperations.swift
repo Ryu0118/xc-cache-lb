@@ -34,14 +34,14 @@ struct MirrorOperations {
         if entry.kind == .symlink {
             try fileManager.createSymbolicLink(
                 atPath: destination,
-                withDestinationPath: fileManager.destinationOfSymbolicLink(atPath: source)
+                withDestinationPath: fileManager.destinationOfSymbolicLink(atPath: source),
             )
             return
         }
         try fileManager.copyItem(atPath: source, toPath: destination)
         try fileManager.setAttributes(
             [.posixPermissions: entry.permissions, .modificationDate: Date()],
-            ofItemAtPath: destination
+            ofItemAtPath: destination,
         )
     }
 

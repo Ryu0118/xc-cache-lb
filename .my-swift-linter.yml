@@ -1,6 +1,7 @@
 included_paths:
   - "Sources/**/*.swift"
   - "Tests/**/*.swift"
+  - "E2ETestsPackage/Tests/**/*.swift"
 
 excluded_paths:
   - ".build/**"
@@ -19,6 +20,7 @@ rules:
     include:
       - "Sources/**"
       - "Tests/**"
+      - "E2ETestsPackage/Tests/**"
   single-large-type-per-file:
     args:
       warning_lines: 50

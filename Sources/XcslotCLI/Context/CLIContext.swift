@@ -24,7 +24,7 @@ package struct CLIContext: Sendable {
             variables: variables,
             currentDirectory: FileManager.default.currentDirectoryPath,
             home: NSHomeDirectory(),
-            pid: ProcessInfo.processInfo.processIdentifier
+            pid: ProcessInfo.processInfo.processIdentifier,
         )
         let processes = ProcessRunner()
         let tools = SubprocessToolRunner(processes: processes, environment: variables)
@@ -39,8 +39,8 @@ package struct CLIContext: Sendable {
                 clock: SystemClock(),
                 reporter: CLIProgress(output: output),
                 output: output,
-                environment: environment
-            )
+                environment: environment,
+            ),
         )
     }
 }

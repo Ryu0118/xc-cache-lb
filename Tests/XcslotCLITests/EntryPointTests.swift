@@ -1,8 +1,8 @@
 import Foundation
-import XcslotTestSupport
+import Testing
 @testable import XcslotCLI
 @testable import XcslotKit
-import Testing
+import XcslotTestSupport
 
 @Suite("The entry point: parsing, exit statuses and where output goes")
 struct EntryPointTests {
@@ -73,14 +73,14 @@ struct EntryPointTests {
     }
 
     @Test("the skill prints as it is, and installs where asked")
-    func skill() async throws {
+    func skill() async {
         #expect(await run(["skill"]) == 0)
         #expect(recording.stdout.trimmingCharacters(in: .newlines) == AgentSkill.text.trimmingCharacters(in: .newlines))
 
         let target = scratch.path.appending("skills")
         let installed = RecordingOutput()
         let code = await XcslotEntryPoint.run(
-            arguments: ["skill", "install", "--dir", target], context: CLITestContext.make(output: installed, home: scratch.path)
+            arguments: ["skill", "install", "--dir", target], context: CLITestContext.make(output: installed, home: scratch.path),
         )
         #expect(code == 0)
         #expect(scratch.read(target, "xcslot/SKILL.md") == AgentSkill.text)

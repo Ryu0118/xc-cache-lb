@@ -1,5 +1,5 @@
-import Foundation
 import FileManagerProtocol
+import Foundation
 
 /// Finds the binaries of a products folder that carry code and can have a dSYM.
 struct DebuggableBinaries {
@@ -30,7 +30,8 @@ struct DebuggableBinaries {
             let bundle = BundleNames.isBundle(name)
             if bundle {
                 for base in [path, path.appending("Contents", "MacOS"), path.appending("Versions", "A")]
-                    where fileManager.fileExists(atPath: base) {
+                    where fileManager.fileExists(atPath: base)
+                {
                     try collectMachO(in: base, into: &found)
                 }
             }

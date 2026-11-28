@@ -1,5 +1,5 @@
-@testable import XcslotKit
 import Testing
+@testable import XcslotKit
 
 @Suite("Next hints: only read-only commands, quoted so they run as printed")
 struct NextCommandTests {

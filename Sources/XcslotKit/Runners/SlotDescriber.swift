@@ -9,14 +9,14 @@ struct SlotDescriber {
         let lock = dependencies.lock
         let states = SlotStateStore(fileManager: dependencies.fileManager)
         let housekeeper = SlotHousekeeper(
-            fileManager: dependencies.fileManager, lock: lock, git: dependencies.git, clock: dependencies.clock
+            fileManager: dependencies.fileManager, lock: lock, git: dependencies.git, clock: dependencies.clock,
         )
         var slots: [SlotInfo] = []
         for number in housekeeper.slotNumbers(in: directory) {
             let paths = SlotPaths(repositoryDirectory: directory, number: number)
             let state = states.read(at: paths.state)
             let owner = lock.holder(of: paths.lock)
-            slots.append(SlotInfo(
+            await slots.append(SlotInfo(
                 number: number,
                 path: paths.directory,
                 busy: owner != nil,
@@ -24,13 +24,13 @@ struct SlotDescriber {
                 warmFor: state.source,
                 head: state.head,
                 lastUsed: state.usedAt.map(Self.iso),
-                bytes: sizes ? await size(of: paths.directory) : nil
+                bytes: sizes ? size(of: paths.directory) : nil,
             ))
         }
         return RepositorySlots(
             repository: repository ?? states.mainCheckout(of: directory) ?? "unknown",
             directory: directory,
-            slots: slots
+            slots: slots,
         )
     }
 

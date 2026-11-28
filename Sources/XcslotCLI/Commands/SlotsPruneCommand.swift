@@ -8,7 +8,7 @@ struct SlotsPruneCommand: ContextualCommand {
     static let configuration = CommandConfiguration(
         commandName: "prune",
         abstract: "Run the daily housekeeping now: slots of deleted repositories, and extra slots idle for a day",
-        discussion: meta.helpText
+        discussion: meta.helpText,
     )
 
     /// Removes orphaned and expired slots.
@@ -16,7 +16,7 @@ struct SlotsPruneCommand: ContextualCommand {
         let swept = try await SlotsPruneRunner(dependencies: context.dependencies).run()
         try presenter.success(CommandOutput(
             data: swept,
-            summary: "Removed \(swept.orphanedRepos.count) orphaned repositories and \(swept.expiredSlots.count) expired slots"
+            summary: "Removed \(swept.orphanedRepos.count) orphaned repositories and \(swept.expiredSlots.count) expired slots",
         ))
         return 0
     }

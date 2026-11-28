@@ -18,7 +18,7 @@ package struct ChildProcess: Sendable {
         directory: String,
         environment: [String: String],
         onStandardOutput: @escaping @Sendable (Data) -> Void,
-        onStandardError: @escaping @Sendable (Data) -> Void
+        onStandardError: @escaping @Sendable (Data) -> Void,
     ) {
         self.argv = argv
         self.directory = directory

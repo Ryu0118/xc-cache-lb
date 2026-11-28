@@ -1,9 +1,9 @@
-import XcslotTestSupport
 import Foundation
 import ProcessRunning
-@testable import XcslotKit
 import Synchronization
 import Testing
+@testable import XcslotKit
+import XcslotTestSupport
 
 @Suite("Running the wrapped command for real: streaming, exit status and environment")
 struct SubprocessChildRunnerTests {
@@ -15,7 +15,7 @@ struct SubprocessChildRunnerTests {
             directory: "/tmp",
             environment: environment,
             onStandardOutput: { chunk in out.withLock { $0.append(chunk) } },
-            onStandardError: { chunk in err.withLock { $0.append(chunk) } }
+            onStandardError: { chunk in err.withLock { $0.append(chunk) } },
         )
         let code = try await SubprocessChildRunner(processes: ProcessRunner()).run(child)
         return (code, String(decoding: out.withLock { $0 }, as: UTF8.self), String(decoding: err.withLock { $0 }, as: UTF8.self))
@@ -47,7 +47,7 @@ struct SubprocessChildRunnerTests {
             directory: "/tmp",
             environment: ["PATH": "/usr/bin:/bin"],
             onStandardOutput: { _ in },
-            onStandardError: { _ in }
+            onStandardError: { _ in },
         )
         let error = await #expect(throws: XcslotError.self) {
             try await SubprocessChildRunner(processes: ProcessRunner()).run(child)

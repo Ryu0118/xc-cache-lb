@@ -1,7 +1,7 @@
-import XcslotTestSupport
 import Foundation
-@testable import XcslotKit
 import Testing
+@testable import XcslotKit
+import XcslotTestSupport
 
 @Suite("Mirroring a worktree into a slot with real git and real files")
 struct TreeMirrorTests {

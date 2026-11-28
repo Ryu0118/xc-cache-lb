@@ -22,7 +22,7 @@ package struct PrepareStep: Equatable, Sendable {
         inputs: [String],
         salt: String = "",
         outputs: [String],
-        requires: [String] = []
+        requires: [String] = [],
     ) {
         self.name = name
         self.argv = argv

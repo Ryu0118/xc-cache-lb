@@ -20,20 +20,20 @@ package struct RepositoryResolver: Sendable {
             throw XcslotError(
                 .notARepository,
                 "\(directory) is not inside a git worktree",
-                hint: "Run xcslot from the project's checkout, or pass --from <dir>"
+                hint: "Run xcslot from the project's checkout, or pass --from <dir>",
             )
         }
         let worktree = top.trimmingCharacters(in: .whitespacesAndNewlines)
         let common = try await git.output(
             ["rev-parse", "--path-format=absolute", "--git-common-dir"],
-            in: worktree
+            in: worktree,
         ).trimmingCharacters(in: .whitespacesAndNewlines)
         // A bare repository or a separate git dir has no main checkout; the git dir itself names the repository.
         let main = common.lastComponent == ".git" ? common.parentPath : common
         return Repository(
             worktree: worktree,
             main: main,
-            directory: Repository.directory(root: slotsRoot, main: main)
+            directory: Repository.directory(root: slotsRoot, main: main),
         )
     }
 
@@ -48,7 +48,7 @@ package struct RepositoryResolver: Sendable {
             throw XcslotError(
                 .usageError,
                 "\(worktree) has no commit yet",
-                hint: "Commit once; a slot is a checkout of a commit plus your changes"
+                hint: "Commit once; a slot is a checkout of a commit plus your changes",
             )
         }
     }

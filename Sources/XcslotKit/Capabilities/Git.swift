@@ -15,7 +15,7 @@ package struct Git: GitRunning {
         guard result.code == 0 else {
             throw XcslotError(
                 .syncFailed,
-                "git \(arguments.first ?? "") failed in \(directory): \(result.standardError.trimmingCharacters(in: .whitespacesAndNewlines))"
+                "git \(arguments.first ?? "") failed in \(directory): \(result.standardError.trimmingCharacters(in: .whitespacesAndNewlines))",
             )
         }
         return result.standardOutput

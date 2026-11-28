@@ -18,7 +18,7 @@ final class RecordingOutput: Sendable {
         CLIOutput(
             standardOutput: { chunk in self.streams.withLock { $0.stdout.append(chunk) } },
             standardError: { chunk in self.streams.withLock { $0.stderr.append(chunk) } },
-            standardOutputIsTerminal: isTerminal
+            standardOutputIsTerminal: isTerminal,
         )
     }
 }

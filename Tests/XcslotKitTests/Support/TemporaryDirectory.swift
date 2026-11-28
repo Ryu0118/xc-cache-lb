@@ -1,5 +1,5 @@
-@testable import XcslotKit
 import Foundation
+@testable import XcslotKit
 
 /// A scratch folder removed when the value goes away; its path is resolved, because macOS's temp folder is a symlink.
 final class TemporaryDirectory: Sendable {

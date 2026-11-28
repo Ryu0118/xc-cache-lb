@@ -15,10 +15,10 @@ package struct OutputPresenter: Sendable {
     /// Prints a successful result to stdout.
     package func success<Payload: Encodable & Sendable>(
         _ result: CommandOutput<Payload>,
-        render: (@Sendable (CommandOutput<Payload>) -> String)? = nil
+        render: (@Sendable (CommandOutput<Payload>) -> String)? = nil,
     ) throws {
         if json {
-            output.print(try Self.encode(SuccessEnvelope(data: result.data, summary: result.summary, next: result.next)) + "\n")
+            try output.print(Self.encode(SuccessEnvelope(data: result.data, summary: result.summary, next: result.next)) + "\n")
             return
         }
         let text = try render?(result) ?? result.summary ?? Self.encode(result.data)
@@ -49,7 +49,7 @@ package struct OutputPresenter: Sendable {
         let tree = try JSONDecoder().decode(JSONValue.self, from: plain.encode(value))
         let encoder = JSONEncoder()
         encoder.outputFormatting = [.sortedKeys, .withoutEscapingSlashes]
-        return String(decoding: try encoder.encode(tree.sanitized()), as: UTF8.self)
+        return try String(decoding: encoder.encode(tree.sanitized()), as: UTF8.self)
     }
 }
 
@@ -79,8 +79,8 @@ private struct FailureEnvelope: Encodable {
     let error: XcslotError
 }
 
-extension JSONValue {
-    fileprivate func sanitized() -> JSONValue {
+private extension JSONValue {
+    func sanitized() -> JSONValue {
         switch self {
         case let .string(text): .string(TerminalText.safe(text))
         case let .array(items): .array(items.map { $0.sanitized() })

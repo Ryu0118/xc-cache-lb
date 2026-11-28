@@ -18,7 +18,7 @@ struct ProductsPlacement {
         asked: String?,
         productsToGiven: Bool,
         rewritten: RewrittenArguments?,
-        conflicts: [String]
+        conflicts: [String],
     ) async throws -> String {
         var products = "\(builtProducts) (valid until the next build in slot \(slot.number))"
         if let asked {
@@ -45,11 +45,10 @@ struct ProductsPlacement {
 
     /// Returns how many dSYMs were made.
     private func handOut(from built: String, to destination: String, merge: Bool, keep: Set<String>) async throws -> Int {
-        let cloned: Bool
-        if merge {
-            cloned = try await tools.merge(from: built, to: destination) { keep.contains($0) } > 0
+        let cloned: Bool = if merge {
+            try await tools.merge(from: built, to: destination) { keep.contains($0) } > 0
         } else {
-            cloned = try await tools.cloneAll(derivedData: slot.derivedData, to: destination)
+            try await tools.cloneAll(derivedData: slot.derivedData, to: destination)
         }
         guard cloned, dsym else {
             return 0

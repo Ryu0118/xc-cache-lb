@@ -19,7 +19,7 @@ package struct SlotHousekeeper: Sendable {
         fileManager: some FileManagerProtocol,
         lock: DirectoryLock,
         git: some GitRunning,
-        clock: some Clocking
+        clock: some Clocking,
     ) {
         self.fileManager = fileManager
         self.lock = lock
@@ -114,8 +114,8 @@ package struct SlotHousekeeper: Sendable {
     }
 }
 
-extension Character {
-    fileprivate var isASCIIDigit: Bool {
+private extension Character {
+    var isASCIIDigit: Bool {
         isASCII && isNumber
     }
 }

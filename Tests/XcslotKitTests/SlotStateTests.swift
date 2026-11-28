@@ -1,7 +1,7 @@
 import FileManagerProtocol
 import Foundation
-@testable import XcslotKit
 import Testing
+@testable import XcslotKit
 
 @Suite("Slot state on disk: old files still read, broken ones mean compare everything")
 struct SlotStateTests {
@@ -18,7 +18,7 @@ struct SlotStateTests {
         state.prepared = ["gen": ["k1", "k2"]]
         state.files = ["A.swift": FileMirror(
             source: FileStamp(size: 1, mtime: 2, mode: 33188),
-            destination: FileStamp(size: 1, mtime: 3, mode: 33188)
+            destination: FileStamp(size: 1, mtime: 3, mode: 33188),
         )]
         try store.write(state, at: path)
         try store.write(state, at: path)

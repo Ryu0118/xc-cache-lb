@@ -12,16 +12,16 @@ package struct DoctorRunner: Sendable {
 
     /// Runs every check and returns them in order.
     package func run() async -> [DoctorCheck] {
-        var checks = [
-            await tool("git", ["git", "--version"], fix: "Install the Xcode command line tools: xcode-select --install"),
-            await tool("xcodebuild", ["xcodebuild", "-version"], fix: "Install Xcode and select it: sudo xcode-select -s /Applications/Xcode.app"),
-            await tool("dsymutil", ["xcrun", "--find", "dsymutil"], fix: "Install Xcode; without it handed-out products carry no debug symbols"),
+        var checks = await [
+            tool("git", ["git", "--version"], fix: "Install the Xcode command line tools: xcode-select --install"),
+            tool("xcodebuild", ["xcodebuild", "-version"], fix: "Install Xcode and select it: sudo xcode-select -s /Applications/Xcode.app"),
+            tool("dsymutil", ["xcrun", "--find", "dsymutil"], fix: "Install Xcode; without it handed-out products carry no debug symbols"),
         ]
         let environment = dependencies.environment
         let loaded = loadConfig()
         checks.append(loaded.check)
         let root = environment.slotsRoot(configured: loaded.config?.root)
-        checks.append(await cloneCheck(root))
+        await checks.append(cloneCheck(root))
         checks += await projectChecks(root: root)
         return checks
     }
@@ -33,7 +33,7 @@ package struct DoctorRunner: Sendable {
             let source = dependencies.fileManager.fileExists(atPath: path) ? path : "defaults"
             return (config, DoctorCheck(
                 name: "config", ok: true,
-                detail: "\(source): \(config.slots) slots per repository, \(config.maxConcurrent) commands at once"
+                detail: "\(source): \(config.slots) slots per repository, \(config.maxConcurrent) commands at once",
             ))
         } catch let error as XcslotError {
             return (nil, DoctorCheck(name: "config", ok: false, detail: error.message, fix: error.hint ?? "Fix \(path)"))
@@ -55,17 +55,17 @@ package struct DoctorRunner: Sendable {
             let ignored = project.includeIgnored.isEmpty ? "none" : project.includeIgnored.joined(separator: " ")
             checks.append(DoctorCheck(
                 name: "project", ok: true,
-                detail: "\(repository.worktree): \(project.prepare.count) prepare steps, ignored inputs \(ignored)"
+                detail: "\(repository.worktree): \(project.prepare.count) prepare steps, ignored inputs \(ignored)",
             ))
         } catch let error as XcslotError {
             checks.append(DoctorCheck(name: "project", ok: false, detail: error.message, fix: error.hint ?? "Fix .xcslot.json"))
         } catch {
             checks.append(DoctorCheck(name: "project", ok: false, detail: error.localizedDescription, fix: "Fix .xcslot.json"))
         }
-        let tuist = (try? await dependencies.git.list(["ls-files", "--", "Tuist.swift", "*/Tuist.swift"], in: repository.worktree)) ?? []
+        let tuist = await (try? dependencies.git.list(["ls-files", "--", "Tuist.swift", "*/Tuist.swift"], in: repository.worktree)) ?? []
         if !tuist.isEmpty {
-            checks.append(await tool(
-                "tuist", ["sh", "-c", "mise exec -- tuist version 2>/dev/null || tuist version"], fix: "Install Tuist, or pin it with mise"
+            await checks.append(tool(
+                "tuist", ["sh", "-c", "mise exec -- tuist version 2>/dev/null || tuist version"], fix: "Install Tuist, or pin it with mise",
             ))
         }
         return checks
@@ -100,7 +100,7 @@ package struct DoctorRunner: Sendable {
             return DoctorCheck(
                 name: "clone", ok: works,
                 detail: works ? "\(root) supports APFS clones" : "\(root) cannot clone files",
-                fix: works ? nil : "Put the slots root on an APFS volume (set `root` in the config)"
+                fix: works ? nil : "Put the slots root on an APFS volume (set `root` in the config)",
             )
         } catch {
             return DoctorCheck(name: "clone", ok: false, detail: String(describing: error), fix: "Make \(root) writable")

@@ -1,6 +1,6 @@
 import Foundation
-@testable import XcslotKit
 import Testing
+@testable import XcslotKit
 
 @Suite("The JSON error object agents parse from stderr")
 struct XcslotErrorTests {
@@ -10,7 +10,7 @@ struct XcslotErrorTests {
             .slotsBusy,
             "busy",
             details: ["holders": .array([.string("slot 1")])],
-            next: [NextCommand.read(.status, why: "who holds what")]
+            next: [NextCommand.read(.status, why: "who holds what")],
         )
         let encoder = JSONEncoder()
         encoder.outputFormatting = .sortedKeys

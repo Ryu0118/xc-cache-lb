@@ -1,8 +1,8 @@
-import XcslotTestSupport
 import Foundation
-@testable import XcslotKit
 import Synchronization
 import Testing
+@testable import XcslotKit
+import XcslotTestSupport
 
 @Suite("Prepare steps run when their inputs change, and unchanged output keeps its mtime")
 struct PrepareRunnerTests {

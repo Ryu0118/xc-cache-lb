@@ -1,5 +1,5 @@
-@testable import XcslotKit
 import Testing
+@testable import XcslotKit
 
 @Suite("Resolving where the config and the slots live")
 struct HostEnvironmentTests {

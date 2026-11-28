@@ -26,7 +26,7 @@ package struct XcslotError: Error, Equatable, Sendable, CustomStringConvertible 
         _ message: String,
         hint: String? = nil,
         details: [String: JSONValue]? = nil,
-        next: [NextCommand] = []
+        next: [NextCommand] = [],
     ) {
         self.code = code
         self.message = message

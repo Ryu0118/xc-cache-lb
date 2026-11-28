@@ -1,9 +1,9 @@
-import XcslotTestSupport
 import FileManagerProtocol
 import Foundation
-@testable import XcslotKit
 import Synchronization
 import Testing
+@testable import XcslotKit
+import XcslotTestSupport
 
 @Suite("Folder locks: one holder, reclaimed only from a dead owner")
 struct DirectoryLockTests {

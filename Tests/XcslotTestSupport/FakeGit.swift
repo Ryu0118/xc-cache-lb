@@ -1,5 +1,5 @@
-import XcslotKit
 import Synchronization
+import XcslotKit
 
 /// A git that answers from a script and remembers what it was asked.
 package final class FakeGit: GitRunning {

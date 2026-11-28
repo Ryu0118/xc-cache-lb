@@ -1,5 +1,5 @@
-@testable import XcslotKit
 import Testing
+@testable import XcslotKit
 
 @Suite("Exit statuses: error codes stay clear of the wrapped command's range")
 struct ErrorCodeTests {

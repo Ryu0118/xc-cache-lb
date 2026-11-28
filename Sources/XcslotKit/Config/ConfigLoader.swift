@@ -51,7 +51,7 @@ package struct ConfigLoader: Sendable {
             "\(path) is not a valid xcslot config",
             hint: problem,
             details: ["path": .string(path)],
-            next: [NextCommand.read(.doctor, why: "it lists every problem with the config and the slots")]
+            next: [NextCommand.read(.doctor, why: "it lists every problem with the config and the slots")],
         )
     }
 }

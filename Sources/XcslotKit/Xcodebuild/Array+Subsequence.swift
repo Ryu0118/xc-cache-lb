@@ -1,4 +1,4 @@
-extension Array where Element == UInt8 {
+extension [UInt8] {
     /// Whether `needle` occurs anywhere in the array.
     func contains(subsequence needle: [UInt8]) -> Bool {
         guard let first = needle.first, count >= needle.count else {

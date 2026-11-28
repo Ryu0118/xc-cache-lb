@@ -1,6 +1,6 @@
 import Foundation
-import XcslotTestSupport
 import Testing
+import XcslotTestSupport
 
 @Suite("Running a command in a warm slot, from the command line down to real git and real processes")
 struct RunInSlotTests {
@@ -79,7 +79,7 @@ struct RunInSlotTests {
         #expect(reused.stderr.contains("slot 1: synced 1 changed files"))
 
         let nested = await harness.run(
-            ["run", "--", "sh", "-c", "echo $XCSLOT_DERIVED_DATA"], in: second, environment: ["XCSLOT_DERIVED_DATA": "/outer/DerivedData"]
+            ["run", "--", "sh", "-c", "echo $XCSLOT_DERIVED_DATA"], in: second, environment: ["XCSLOT_DERIVED_DATA": "/outer/DerivedData"],
         )
         #expect(nested.stdout == "/outer/DerivedData\n")
         #expect(nested.stderr.isEmpty)
@@ -121,7 +121,7 @@ struct RunInSlotTests {
 
         let built = await harness.run(["run", "--", "git", "rev-parse", "HEAD"], in: worktree, environment: hookEnv)
         #expect(built.code == 0)
-        #expect(built.stdout == "\(try await scratch.head(worktree))\n")
+        #expect(try await built.stdout == "\(scratch.head(worktree))\n")
         #expect(try await scratch.head(bystander) == before)
         #expect(try await scratch.sh(bystander, "git", "status", "--porcelain").isEmpty)
     }

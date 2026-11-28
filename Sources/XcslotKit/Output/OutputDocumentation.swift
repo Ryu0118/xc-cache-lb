@@ -1,4 +1,5 @@
 import Foundation
+
 /// One row of an output table in `docs/reference.md`.
 package struct FieldDoc: Equatable, Sendable {
     /// The field's JSON path, such as `slots[].holder.pid`.

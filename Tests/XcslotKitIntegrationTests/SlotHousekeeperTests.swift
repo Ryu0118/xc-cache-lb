@@ -1,7 +1,7 @@
-import XcslotTestSupport
 import Foundation
-@testable import XcslotKit
 import Testing
+@testable import XcslotKit
+import XcslotTestSupport
 
 @Suite("Housekeeping removes what is abandoned and never a held slot")
 struct SlotHousekeeperTests {

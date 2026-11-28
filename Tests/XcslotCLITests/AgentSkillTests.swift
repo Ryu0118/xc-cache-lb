@@ -1,7 +1,7 @@
 import Foundation
+import Testing
 @testable import XcslotCLI
 @testable import XcslotKit
-import Testing
 
 @Suite("The skill that ships in the binary matches the file and the commands it shows exist")
 struct AgentSkillTests {

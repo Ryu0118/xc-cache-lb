@@ -19,7 +19,7 @@ package struct TreeMirror: Sendable {
         head: String,
         slotSource: String,
         state: inout SlotState,
-        includeIgnored: [String]
+        includeIgnored: [String],
     ) async throws -> SyncResult {
         do {
             // Moves HEAD and the index only, so build scripts that ask git for the commit see the worktree's.

@@ -29,12 +29,12 @@ package struct SubprocessToolRunner: ToolRunning {
                 platformOptions: PlatformOptions(),
                 input: .none,
                 output: .string(limit: Self.outputLimit),
-                error: .string(limit: Self.outputLimit)
+                error: .string(limit: Self.outputLimit),
             )
             return ToolResult(
                 code: ExitStatus.code(of: result.terminationStatus),
                 standardOutput: result.standardOutput,
-                standardError: result.standardError
+                standardError: result.standardError,
             )
         } catch let error as SubprocessError {
             throw SubprocessFailure.make(program, error)

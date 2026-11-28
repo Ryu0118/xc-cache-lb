@@ -1,6 +1,6 @@
 import Foundation
-import XcslotTestSupport
 import Testing
+import XcslotTestSupport
 
 @Suite("Where a build's products land: a build setting, a used DerivedData, a --products-to checked first")
 struct ProductsTests {
@@ -77,10 +77,10 @@ struct ProductsTests {
         let scratch = harness.scratch
         let repo = try await scratch.makeRepo(["A.swift": "a", ".gitignore": "out/\ndd/\n"])
         let worktree = try await scratch.addWorktree(repo, "task-1")
-        let env = ["PATH": try harness.pathWithScripts(["xcodebuild": Self.fakeXcodebuild])]
+        let env = try ["PATH": harness.pathWithScripts(["xcodebuild": Self.fakeXcodebuild])]
 
         let filledDuring = await harness.run(
-            ["xcodebuild", "--products-to", "fresh", "-resultBundlePath", "fresh/Result.xcresult", "build"], in: worktree, environment: env
+            ["xcodebuild", "--products-to", "fresh", "-resultBundlePath", "fresh/Result.xcresult", "build"], in: worktree, environment: env,
         )
         #expect(filledDuring.code == 101)
         #expect(exists(worktree.appending("fresh/Result.xcresult")))

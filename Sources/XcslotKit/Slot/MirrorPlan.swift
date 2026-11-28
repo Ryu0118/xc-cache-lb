@@ -29,7 +29,7 @@ struct MirrorPlan {
         return XcslotError(
             .usageError,
             "\(clash?.0 ?? "") and \(clash?.1 ?? "") differ only in case, and the slot's volume ignores case",
-            hint: "Rename one of them; a case-insensitive Mac cannot hold both"
+            hint: "Rename one of them; a case-insensitive Mac cannot hold both",
         )
     }
 }

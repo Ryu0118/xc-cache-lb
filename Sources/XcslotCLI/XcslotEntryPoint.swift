@@ -61,7 +61,7 @@ package enum XcslotEntryPoint {
             .usageError,
             message,
             hint: "Every command, its options and examples are in the catalog",
-            next: [NextCommand.read(.commands, why: "it lists every command with its options and examples", flags: [.on("json")])]
+            next: [NextCommand.read(.commands, why: "it lists every command with its options and examples", flags: [.on("json")])],
         ))
         return ErrorCode.usageError.exitCode
     }

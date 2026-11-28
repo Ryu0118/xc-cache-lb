@@ -1,13 +1,13 @@
 import Foundation
-@testable import XcslotKit
 import Synchronization
 import Testing
+@testable import XcslotKit
 
 @Suite("Output paths point at the worktree, except for files that exist only in the slot")
 struct PathMapperTests {
     private func mapper(
         slot: String = "/s/1/src",
-        existing: @escaping @Sendable (String) -> Bool = { _ in true }
+        existing: @escaping @Sendable (String) -> Bool = { _ in true },
     ) -> PathMapper {
         PathMapper(slotSource: slot, worktree: "/w/app", exists: existing)
     }

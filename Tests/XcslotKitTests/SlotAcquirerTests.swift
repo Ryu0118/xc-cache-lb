@@ -1,9 +1,9 @@
-import XcslotTestSupport
 import FileManagerProtocol
 import Foundation
-@testable import XcslotKit
 import Synchronization
 import Testing
+@testable import XcslotKit
+import XcslotTestSupport
 
 @Suite("Waiting in line for a slot and for a build permit")
 struct SlotAcquirerTests {
@@ -12,7 +12,7 @@ struct SlotAcquirerTests {
         table: FakeProcessTable,
         clock: FakeClock,
         reporter: RecordingReporter = RecordingReporter(),
-        git: FakeGit = FakeGit()
+        git: FakeGit = FakeGit(),
     ) -> SlotAcquirer {
         let lock = DirectoryLock(fileManager: FileManager.default, processes: table, clock: clock, pid: pid)
         return SlotAcquirer(git: git, fileManager: FileManager.default, lock: lock, clock: clock, reporter: reporter)
@@ -36,7 +36,7 @@ struct SlotAcquirerTests {
         let taker = acquirer(pid: 1, table: FakeProcessTable(alive: [1: "a"]), clock: clock)
         let slot = try await taker.acquireSlot(
             repository: repo, head: "new", count: 3, label: "build",
-            wait: WaitPolicy(milliseconds: 0, startedAt: clock.now())
+            wait: WaitPolicy(milliseconds: 0, startedAt: clock.now()),
         )
         #expect(slot.number == 2)
     }
@@ -53,7 +53,7 @@ struct SlotAcquirerTests {
         let error = await #expect(throws: XcslotError.self) {
             try await acquirer(pid: 2, table: table, clock: clock).acquireSlot(
                 repository: repo, head: "h", count: 1, label: "true",
-                wait: WaitPolicy(milliseconds: 0, startedAt: clock.now())
+                wait: WaitPolicy(milliseconds: 0, startedAt: clock.now()),
             )
         }
         #expect(error?.code == .slotsBusy)
@@ -69,7 +69,7 @@ struct SlotAcquirerTests {
         let table = FakeProcessTable(alive: [1: "a", 2: "b"])
         let startClock = FakeClock()
         _ = try await acquirer(pid: 1, table: table, clock: startClock).acquireSlot(
-            repository: repo, head: "h", count: 1, label: "holder", wait: WaitPolicy(milliseconds: 0, startedAt: startClock.now())
+            repository: repo, head: "h", count: 1, label: "holder", wait: WaitPolicy(milliseconds: 0, startedAt: startClock.now()),
         )
         let sleeps = Mutex(0)
         let clock = FakeClock(now: startClock.now()) {
@@ -79,7 +79,7 @@ struct SlotAcquirerTests {
         }
         let reporter = RecordingReporter()
         let slot = try await acquirer(pid: 2, table: table, clock: clock, reporter: reporter).acquireSlot(
-            repository: repo, head: "h", count: 1, label: "waiter", wait: WaitPolicy(milliseconds: 3_600_000, startedAt: clock.now())
+            repository: repo, head: "h", count: 1, label: "waiter", wait: WaitPolicy(milliseconds: 3_600_000, startedAt: clock.now()),
         )
         #expect(slot.number == 1)
         #expect(reporter.lines.count == 1)

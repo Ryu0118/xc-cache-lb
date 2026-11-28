@@ -100,20 +100,20 @@ package struct CommandCatalog: Sendable {
     }
 
     private static func entry(key: String, fields: [String: JSONValue], meta: CommandMeta) -> Entry {
-        let arguments = (fields["arguments"]?.items ?? []).compactMap { $0.objectFields }.filter { $0["shouldDisplay"]?.flag != false }
+        let arguments = (fields["arguments"]?.items ?? []).compactMap(\.objectFields).filter { $0["shouldDisplay"]?.flag != false }
         return Entry(
             command: key,
             description: fields["abstract"]?.text ?? "",
             arguments: arguments.filter { $0["kind"]?.text == "positional" }.map {
                 Entry.Argument(
-                    name: $0["valueName"]?.text ?? "", required: $0["isOptional"]?.flag == false, description: $0["abstract"]?.text ?? ""
+                    name: $0["valueName"]?.text ?? "", required: $0["isOptional"]?.flag == false, description: $0["abstract"]?.text ?? "",
                 )
             },
             options: arguments.filter { $0["kind"]?.text != "positional" && !["help", "version"].contains($0["preferredName"]?.objectFields?["name"]?.text ?? "") }.map(option),
             examples: meta.examples,
             errors: meta.allErrors.map(\.rawValue),
             destructive: meta.destructive,
-            passthrough: meta.passthrough
+            passthrough: meta.passthrough,
         )
     }
 
@@ -125,34 +125,34 @@ package struct CommandCatalog: Sendable {
         return Entry.Option(
             flags: (short + long).joined(separator: ", ") + value,
             description: fields["abstract"]?.text ?? "",
-            default: fields["defaultValue"]?.text
+            default: fields["defaultValue"]?.text,
         )
     }
 }
 
-extension JSONValue {
-    fileprivate var text: String? {
+private extension JSONValue {
+    var text: String? {
         if case let .string(value) = self {
             return value
         }
         return nil
     }
 
-    fileprivate var flag: Bool? {
+    var flag: Bool? {
         if case let .bool(value) = self {
             return value
         }
         return nil
     }
 
-    fileprivate var items: [JSONValue]? {
+    var items: [JSONValue]? {
         if case let .array(value) = self {
             return value
         }
         return nil
     }
 
-    fileprivate var objectFields: [String: JSONValue]? {
+    var objectFields: [String: JSONValue]? {
         if case let .object(value) = self {
             return value
         }

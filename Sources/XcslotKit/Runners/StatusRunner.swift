@@ -13,20 +13,20 @@ package struct StatusRunner: Sendable {
         let lock = dependencies.lock
         let describer = SlotDescriber(dependencies: dependencies)
         let housekeeper = SlotHousekeeper(
-            fileManager: dependencies.fileManager, lock: lock, git: dependencies.git, clock: dependencies.clock
+            fileManager: dependencies.fileManager, lock: lock, git: dependencies.git, clock: dependencies.clock,
         )
         let permits = SlotPaths.permitsDirectory(root: settings.root)
         var repositories: [RepositorySlots] = []
         for directory in housekeeper.repositoryDirectories(in: settings.root) {
-            repositories.append(await describer.describe(directory: directory, sizes: false))
+            await repositories.append(describer.describe(directory: directory, sizes: false))
         }
         return StatusReport(
             root: settings.root,
             permits: PermitStatus(
                 max: settings.config.maxConcurrent,
-                holders: lock.permitHolders(in: permits, max: settings.config.maxConcurrent).map(describer.holder)
+                holders: lock.permitHolders(in: permits, max: settings.config.maxConcurrent).map(describer.holder),
             ),
-            repositories: repositories
+            repositories: repositories,
         )
     }
 }

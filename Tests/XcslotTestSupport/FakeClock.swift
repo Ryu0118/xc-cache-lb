@@ -1,5 +1,5 @@
-import XcslotKit
 import Synchronization
+import XcslotKit
 
 /// A clock the test moves by hand; sleeping advances it instead of waiting.
 package final class FakeClock: Clocking {

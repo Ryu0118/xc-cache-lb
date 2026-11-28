@@ -32,7 +32,7 @@ package struct ProjectConfig: Equatable, Sendable {
                 name: step.requiredString("name"),
                 run: step.strings("run", atLeast: 1, default: nil),
                 inputs: step.strings("inputs", atLeast: 1, default: nil),
-                outputs: step.strings("outputs", atLeast: 0, default: [])
+                outputs: step.strings("outputs", atLeast: 0, default: []),
             ))
             fields.addProblems(step.finish())
         }

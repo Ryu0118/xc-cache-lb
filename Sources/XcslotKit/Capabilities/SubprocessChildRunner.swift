@@ -26,7 +26,7 @@ package struct SubprocessChildRunner: ChildProcessRunning {
                 platformOptions: PlatformOptions(),
                 input: .currentStandardInput,
                 output: .sequence,
-                error: .sequence
+                error: .sequence,
             ) { execution in
                 let forwarding = SignalForwarding { number in
                     // The child may already be gone when the signal arrives; there is nothing left to stop.
@@ -44,7 +44,7 @@ package struct SubprocessChildRunner: ChildProcessRunning {
     private static func drain(
         _ output: SubprocessOutputSequence,
         _ error: SubprocessOutputSequence,
-        _ child: ChildProcess
+        _ child: ChildProcess,
     ) async throws {
         try await withThrowingTaskGroup(of: Void.self) { group in
             group.addTask {

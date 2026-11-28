@@ -1,7 +1,7 @@
 import Foundation
+import Testing
 @testable import XcslotCLI
 @testable import XcslotKit
-import Testing
 
 @Suite("The command catalog agents read, derived from the parser itself")
 struct CommandCatalogTests {

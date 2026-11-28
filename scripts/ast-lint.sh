@@ -32,7 +32,7 @@ elif [ "${1:-}" = "--changed" ]; then
 elif [ "$#" -gt 0 ]; then
     LINT_ARGS=("$@")
 else
-    LINT_ARGS=(Sources Tests Package.swift)
+    LINT_ARGS=(Sources Tests E2ETestsPackage/Tests Package.swift)
 fi
 
 # Include globs in .my-swift-linter.yml are relative to the package root.

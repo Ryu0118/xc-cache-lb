@@ -18,7 +18,7 @@ package enum SlotOrdering {
     package static func order(
         _ candidates: [SlotCandidate],
         worktree: String,
-        filesBetween: (String) -> Int?
+        filesBetween: (String) -> Int?,
     ) -> [Int] {
         candidates
             .map { (number: $0.number, rank: rank(of: $0, worktree: worktree, filesBetween: filesBetween)) }
@@ -37,7 +37,7 @@ package enum SlotOrdering {
     private static func rank(
         of candidate: SlotCandidate,
         worktree: String,
-        filesBetween: (String) -> Int?
+        filesBetween: (String) -> Int?,
     ) -> (files: Double, usedAt: Double) {
         if candidate.state.source == worktree {
             return (-1, 0)

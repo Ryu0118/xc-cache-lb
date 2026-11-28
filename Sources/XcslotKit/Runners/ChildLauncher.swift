@@ -25,7 +25,11 @@ struct ChildLauncher: Sendable {
         let log = launch.logPath.map { RunLog(path: $0, fileManager: dependencies.fileManager) }
         let toStandardOutput = launch.standardOutputTo == .standardOutput
         let standardOutput = LineForwarder(mapper: launch.mapper) { chunk in
-            toStandardOutput ? output.writeStandardOutput(chunk) : output.writeStandardError(chunk)
+            if toStandardOutput {
+                output.writeStandardOutput(chunk)
+            } else {
+                output.writeStandardError(chunk)
+            }
             log?.append(chunk)
         }
         let standardError = LineForwarder(mapper: launch.mapper) { chunk in
@@ -39,7 +43,7 @@ struct ChildLauncher: Sendable {
             directory: launch.directory,
             environment: ChildEnvironment.forSlotCommand(merged, directory: launch.directory),
             onStandardOutput: { standardOutput.feed($0) },
-            onStandardError: { standardError.feed($0) }
+            onStandardError: { standardError.feed($0) },
         )
         let code = try await dependencies.children.run(child)
         standardOutput.finish()

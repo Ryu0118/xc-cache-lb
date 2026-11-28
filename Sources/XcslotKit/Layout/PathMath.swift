@@ -28,8 +28,8 @@ package enum PathMath {
     }
 }
 
-extension String {
-    fileprivate var trimmingSlashes: String {
+private extension String {
+    var trimmingSlashes: String {
         String(drop(while: { $0 == "/" }))
     }
 }

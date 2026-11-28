@@ -12,7 +12,7 @@ struct XcslotRootCommand: ContextualCommand {
         subcommands: [
             XcodebuildCommand.self, RunCommand.self, SlotsCommand.self, StatusCommand.self,
             DoctorCommand.self, CommandsCommand.self, SkillCommand.self,
-        ]
+        ],
     )
 
     @Flag(name: .customLong("json"), help: "Print JSON even in a terminal (always on when output is piped).")

@@ -36,7 +36,7 @@ package struct SlotRunRequest: Equatable, Sendable {
         wait: Wait? = nil,
         slots: Int? = nil,
         productsTo: String? = nil,
-        dsym: Bool = true
+        dsym: Bool = true,
     ) {
         self.wrapped = wrapped
         self.arguments = arguments

@@ -1,10 +1,10 @@
-import XcslotTestSupport
 import FileManagerProtocol
 import Foundation
 import ProcessRunning
 import Synchronization
 @testable import XcslotCLI
 @testable import XcslotKit
+import XcslotTestSupport
 
 /// What one in-process run of the CLI printed and returned.
 struct CLIResult {
@@ -51,7 +51,7 @@ final class CLIHarness: Sendable {
         let output = CLIOutput(
             standardOutput: { chunk in stdout.withLock { $0.append(chunk) } },
             standardError: { chunk in stderr.withLock { $0.append(chunk) } },
-            standardOutputIsTerminal: false
+            standardOutputIsTerminal: false,
         )
         var variables = [
             "PATH": ProcessInfo.processInfo.environment["PATH"] ?? "/usr/bin:/bin",
@@ -61,7 +61,7 @@ final class CLIHarness: Sendable {
         ]
         variables.merge(extra) { _, new in new }
         let environment = HostEnvironment(
-            variables: variables, currentDirectory: directory, home: home, pid: ProcessInfo.processInfo.processIdentifier
+            variables: variables, currentDirectory: directory, home: home, pid: ProcessInfo.processInfo.processIdentifier,
         )
         let processes = ProcessRunner()
         let tools = SubprocessToolRunner(processes: processes, environment: variables)
@@ -70,14 +70,14 @@ final class CLIHarness: Sendable {
             dependencies: SlotDependencies(
                 fileManager: FileManager.default, git: Git(tools: tools), tools: tools,
                 children: SubprocessChildRunner(processes: processes), processes: SysctlProcessTable(),
-                clock: SystemClock(), reporter: CLIProgress(output: output), output: output, environment: environment
-            )
+                clock: SystemClock(), reporter: CLIProgress(output: output), output: output, environment: environment,
+            ),
         )
         let code = await XcslotEntryPoint.run(arguments: arguments, context: context)
         return CLIResult(
             code: code,
             stdout: String(decoding: stdout.withLock { $0 }, as: UTF8.self),
-            stderr: String(decoding: stderr.withLock { $0 }, as: UTF8.self)
+            stderr: String(decoding: stderr.withLock { $0 }, as: UTF8.self),
         )
     }
 

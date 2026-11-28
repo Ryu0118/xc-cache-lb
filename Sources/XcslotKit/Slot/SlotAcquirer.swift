@@ -4,7 +4,7 @@ import Foundation
 /// Takes a slot of a repository and a machine-wide build permit, waiting in line when they are all held.
 package struct SlotAcquirer: Sendable {
     private static let pollMilliseconds = 2000
-    private static let remindMilliseconds = 60_000.0
+    private static let remindMilliseconds = 60000.0
 
     private let git: any GitRunning
     private let fileManager: any FileManagerProtocol
@@ -19,7 +19,7 @@ package struct SlotAcquirer: Sendable {
         fileManager: some FileManagerProtocol,
         lock: DirectoryLock,
         clock: some Clocking,
-        reporter: some StatusReporting
+        reporter: some StatusReporting,
     ) {
         self.git = git
         self.fileManager = fileManager
@@ -35,14 +35,14 @@ package struct SlotAcquirer: Sendable {
         head: String,
         count: Int,
         label: String,
-        wait: WaitPolicy
+        wait: WaitPolicy,
     ) async throws -> SlotPaths {
         let slots = (1 ... count).map { SlotPaths(repositoryDirectory: repository.directory, number: $0) }
         return try await waitFor(
             wait,
             what: "build slot",
             attempt: { try await attemptSlot(slots, repository: repository, head: head, label: label) },
-            holders: { slots.compactMap { slot in lock.holder(of: slot.lock).map { describe("slot \(slot.number)", $0) } } }
+            holders: { slots.compactMap { slot in lock.holder(of: slot.lock).map { describe("slot \(slot.number)", $0) } } },
         )
     }
 
@@ -53,7 +53,7 @@ package struct SlotAcquirer: Sendable {
             wait,
             what: "build permit (maxConcurrent: \(max))",
             attempt: { try lock.tryPermit(in: permits, max: max, label: label) },
-            holders: { lock.permitHolders(in: permits, max: max).map { describe("permit", $0) } }
+            holders: { lock.permitHolders(in: permits, max: max).map { describe("permit", $0) } },
         )
     }
 
@@ -96,7 +96,7 @@ package struct SlotAcquirer: Sendable {
         _ wait: WaitPolicy,
         what: String,
         attempt: () async throws -> Got?,
-        holders: () -> [String]
+        holders: () -> [String],
     ) async throws -> Got {
         var nextNotice = 0.0
         while true {
@@ -124,7 +124,7 @@ package struct SlotAcquirer: Sendable {
             "Every \(what) is busy\(wait.milliseconds > 0 ? " after \(Int((waited / 1000).rounded()))s" : "")",
             hint: "Other builds hold them; wait and run the same command again. Do not stop another session's build.",
             details: ["holders": .array(holders.map(JSONValue.string))],
-            next: [NextCommand.read(.status, why: "it shows which session holds each slot and for how long")]
+            next: [NextCommand.read(.status, why: "it shows which session holds each slot and for how long")],
         )
     }
 }

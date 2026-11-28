@@ -16,7 +16,7 @@ package struct SlotRunner: Sendable {
             throw XcslotError(
                 .usageError,
                 "No \(request.wrapped == .run ? "command" : "xcodebuild arguments") given",
-                hint: request.wrapped == .run ? "xcslot run -- swift build" : "xcslot xcodebuild -scheme App build"
+                hint: request.wrapped == .run ? "xcslot run -- swift build" : "xcslot xcodebuild -scheme App build",
             )
         }
         let environment = dependencies.environment
@@ -62,14 +62,14 @@ package struct SlotRunner: Sendable {
         let wait = waitPolicy(request, settings: settings)
         let acquirer = SlotAcquirer(
             git: dependencies.git, fileManager: dependencies.fileManager, lock: lock,
-            clock: dependencies.clock, reporter: dependencies.reporter
+            clock: dependencies.clock, reporter: dependencies.reporter,
         )
         let slot = try await acquirer.acquireSlot(
-            repository: repository, head: head, count: request.slots ?? settings.config.slots, label: label, wait: wait
+            repository: repository, head: head, count: request.slots ?? settings.config.slots, label: label, wait: wait,
         )
         let session = SlotSession(
             dependencies: dependencies, request: request, repository: repository, slot: slot,
-            directory: directory, project: project, settings: settings
+            directory: directory, project: project, settings: settings,
         )
         do {
             let code = try await session.run(head: head, label: label, wait: wait, acquirer: acquirer)

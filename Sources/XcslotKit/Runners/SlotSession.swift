@@ -28,7 +28,7 @@ struct SlotSession {
 
         let places = ArgumentPlaces(
             currentDirectory: directory, worktree: repository.worktree,
-            slotSource: slot.source, slotDerivedData: slot.derivedData
+            slotSource: slot.source, slotDerivedData: slot.derivedData,
         )
         let rewritten = request.wrapped == .xcodebuild ? ArgumentRewriter(places).rewrite(request.arguments) : nil
         let runDirectory = try prepareRunDirectory(rewritten)
@@ -41,7 +41,7 @@ struct SlotSession {
 
         let started = dependencies.clock.now()
         let code = try await runUnderPermit(
-            rewritten: rewritten, directory: runDirectory, mapper: mapper, logPath: logPath, label: label, wait: wait, acquirer: acquirer
+            rewritten: rewritten, directory: runDirectory, mapper: mapper, logPath: logPath, label: label, wait: wait, acquirer: acquirer,
         )
         let back = try await TreeWriteBack(git: dependencies.git, fileManager: dependencies.fileManager)
             .returnChanges(slotSource: slot.source, state: &state)
@@ -52,13 +52,13 @@ struct SlotSession {
         var products = "\(slot.derivedData.appending("Build", "Products")) (valid until the next build in slot \(slot.number))"
         if code == 0 {
             products = try await placement.place(
-                asked: asked, productsToGiven: request.productsTo != nil, rewritten: rewritten, conflicts: back.conflicts
+                asked: asked, productsToGiven: request.productsTo != nil, rewritten: rewritten, conflicts: back.conflicts,
             )
         }
         let elapsed = seconds(dependencies.clock.now() - started)
         let productsPart = request.wrapped == .xcodebuild ? "products: \(products); " : ""
         dependencies.reporter.note(
-            "slot \(slot.number): \(request.command[0]) exited \(code) after \(elapsed)s; \(productsPart)log: \(logPath)"
+            "slot \(slot.number): \(request.command[0]) exited \(code) after \(elapsed)s; \(productsPart)log: \(logPath)",
         )
         return code
     }
@@ -74,10 +74,10 @@ struct SlotSession {
     private func sync(head: String, state: inout SlotState) async throws {
         let started = dependencies.clock.now()
         let result = try await TreeMirror(git: dependencies.git, fileManager: dependencies.fileManager).sync(
-            top: repository.worktree, head: head, slotSource: slot.source, state: &state, includeIgnored: project.includeIgnored
+            top: repository.worktree, head: head, slotSource: slot.source, state: &state, includeIgnored: project.includeIgnored,
         )
         dependencies.reporter.note(
-            "slot \(slot.number): synced \(result.changed + result.removed) changed files in \(seconds(dependencies.clock.now() - started))s"
+            "slot \(slot.number): synced \(result.changed + result.removed) changed files in \(seconds(dependencies.clock.now() - started))s",
         )
         state.usedAt = dependencies.clock.now()
         try states.write(state, at: slot.state)
@@ -130,7 +130,7 @@ struct SlotSession {
         logPath: String,
         label: String,
         wait: WaitPolicy,
-        acquirer: SlotAcquirer
+        acquirer: SlotAcquirer,
     ) async throws -> Int32 {
         let cap = max(settings.config.maxConcurrent, request.slots ?? 0)
         let permit = try await acquirer.acquirePermit(root: settings.root, max: cap, label: label, wait: wait)
@@ -142,7 +142,7 @@ struct SlotSession {
         }
         let argv = rewritten.map { ["xcodebuild"] + $0.arguments } ?? request.command
         return try await ChildLauncher(dependencies: dependencies).run(
-            .init(argv: argv, directory: directory, environment: environment, mapper: mapper, logPath: logPath)
+            .init(argv: argv, directory: directory, environment: environment, mapper: mapper, logPath: logPath),
         )
     }
 

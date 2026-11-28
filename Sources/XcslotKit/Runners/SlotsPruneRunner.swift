@@ -11,7 +11,7 @@ package struct SlotsPruneRunner: Sendable {
     package func run() async throws -> SweepResult {
         let settings = try dependencies.settings()
         let housekeeper = SlotHousekeeper(
-            fileManager: dependencies.fileManager, lock: dependencies.lock, git: dependencies.git, clock: dependencies.clock
+            fileManager: dependencies.fileManager, lock: dependencies.lock, git: dependencies.git, clock: dependencies.clock,
         )
         return await housekeeper.sweep(root: settings.root, configuredSlots: settings.config.slots, force: true)
     }

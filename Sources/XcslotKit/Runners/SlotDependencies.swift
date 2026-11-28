@@ -30,7 +30,7 @@ package struct SlotDependencies: Sendable {
         clock: some Clocking,
         reporter: some StatusReporting,
         output: some OutputWriting,
-        environment: HostEnvironment
+        environment: HostEnvironment,
     ) {
         self.fileManager = fileManager
         self.git = git

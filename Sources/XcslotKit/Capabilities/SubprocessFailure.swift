@@ -11,7 +11,7 @@ enum SubprocessFailure {
         return XcslotError(
             .toolMissing,
             "Could not run \(program): \(error.description)",
-            hint: "Check that \(program) is installed and on PATH"
+            hint: "Check that \(program) is installed and on PATH",
         )
     }
 }

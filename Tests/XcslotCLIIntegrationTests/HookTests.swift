@@ -2,8 +2,8 @@ import Foundation
 import ProcessRunning
 import Subprocess
 import System
-import XcslotTestSupport
 import Testing
+import XcslotTestSupport
 
 @Suite("The Claude Code hook that sends xcodebuild through xcslot")
 struct HookTests {
@@ -33,7 +33,7 @@ struct HookTests {
             directory = try await scratch.makeRepo(["A.swift": "a"], name: "app-\(UUID().uuidString)")
         }
         let payload = try JSONSerialization.data(withJSONObject: ["cwd": directory ?? "", "tool_name": "Bash", "tool_input": ["command": command]])
-        var variables = ["PATH": try path ?? pathWithXcslot()]
+        var variables = try ["PATH": path ?? pathWithXcslot()]
         variables.merge(environment) { _, new in new }
         let result = try await ProcessRunner().run(
             .path(FilePath(Self.hookPath)),
@@ -43,7 +43,7 @@ struct HookTests {
             platformOptions: PlatformOptions(),
             input: .string(String(decoding: payload, as: UTF8.self)),
             output: .string(limit: 1 << 20),
-            error: .discarded
+            error: .discarded,
         )
         #expect(result.terminationStatus == .exited(0))
         let out = result.standardOutput
@@ -60,7 +60,7 @@ struct HookTests {
         return String(reason[start.upperBound ..< end.lowerBound])
     }
 
-    // The hook reads its input with macOS's plutil; elsewhere it lets every command run.
+    /// The hook reads its input with macOS's plutil; elsewhere it lets every command run.
     @Test("the hook puts xcslot in front of xcodebuild wherever a command starts")
     func rewrites() async throws {
         #expect(try await hook("xcodebuild -scheme App build") == "xcslot xcodebuild -scheme App build")

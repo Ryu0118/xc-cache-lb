@@ -4,9 +4,9 @@ package protocol GitRunning: Sendable {
     func output(_ arguments: [String], in directory: String) async throws -> String
 }
 
-extension GitRunning {
+package extension GitRunning {
     /// Runs a git command that lists NUL-separated entries (`-z`) and returns them.
-    package func list(_ arguments: [String], in directory: String) async throws -> [String] {
+    func list(_ arguments: [String], in directory: String) async throws -> [String] {
         guard let subcommand = arguments.first else {
             return []
         }

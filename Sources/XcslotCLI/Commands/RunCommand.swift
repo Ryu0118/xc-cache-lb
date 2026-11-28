@@ -6,13 +6,13 @@ struct RunCommand: ContextualCommand {
     static let meta = CommandMeta(
         examples: ["xcslot run -- swift build", "xcslot run -- swift test --filter ParserTests"],
         errors: [.notARepository, .toolMissing, .slotsBusy, .prepareFailed, .syncFailed, .stateInvalid],
-        passthrough: true
+        passthrough: true,
     )
 
     static let configuration = CommandConfiguration(
         commandName: "run",
         abstract: "Run any build command in a warm slot, in the slot's copy of the current directory",
-        discussion: meta.helpText
+        discussion: meta.helpText,
     )
 
     @OptionGroup var options: SlotRunOptions

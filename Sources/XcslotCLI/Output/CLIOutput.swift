@@ -15,7 +15,7 @@ package struct CLIOutput: Sendable, OutputWriting {
     package init(
         standardOutput: @escaping @Sendable (Data) -> Void,
         standardError: @escaping @Sendable (Data) -> Void,
-        standardOutputIsTerminal: Bool
+        standardOutputIsTerminal: Bool,
     ) {
         self.standardOutput = standardOutput
         self.standardError = standardError
@@ -28,7 +28,7 @@ package struct CLIOutput: Sendable, OutputWriting {
         CLIOutput(
             standardOutput: StreamWriter(handle: .standardOutput).write,
             standardError: StreamWriter(handle: .standardError).write,
-            standardOutputIsTerminal: isatty(STDOUT_FILENO) == 1
+            standardOutputIsTerminal: isatty(STDOUT_FILENO) == 1,
         )
     }
 

@@ -8,7 +8,7 @@ struct StatusCommand: ContextualCommand {
     static let configuration = CommandConfiguration(
         commandName: "status",
         abstract: "Who holds what right now: every repository's slots and the machine-wide cap",
-        discussion: meta.helpText
+        discussion: meta.helpText,
     )
 
     /// Prints every repository's slots and the permit cap.

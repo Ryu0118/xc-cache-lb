@@ -1,9 +1,9 @@
-import XcslotTestSupport
 import Foundation
 import ProcessRunning
 import Subprocess
-@testable import XcslotKit
 import Testing
+@testable import XcslotKit
+import XcslotTestSupport
 
 @Suite("The kernel's start time matches what ps prints, in every time zone")
 struct SysctlProcessTableTests {
@@ -14,7 +14,7 @@ struct SysctlProcessTableTests {
             .name("ps"),
             arguments: ["-o", "lstart=", "-p", String(pid)],
             environment: .custom(["TZ": "UTC", "LC_ALL": "C"]),
-            output: .string(limit: 4096)
+            output: .string(limit: 4096),
         )
         let printed = try #require(result.standardOutput)
         let collapsed = printed.split(whereSeparator: \.isWhitespace).joined(separator: " ")

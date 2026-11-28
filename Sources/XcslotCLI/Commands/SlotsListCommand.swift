@@ -5,13 +5,13 @@ import XcslotKit
 struct SlotsListCommand: ContextualCommand {
     static let meta = CommandMeta(
         examples: ["xcslot slots list", "xcslot slots list --sizes --json"],
-        errors: [.notARepository, .stateInvalid]
+        errors: [.notARepository, .stateInvalid],
     )
 
     static let configuration = CommandConfiguration(
         commandName: "list",
         abstract: "Show each slot: who holds it, which worktree it is warm for, how big it is",
-        discussion: meta.helpText
+        discussion: meta.helpText,
     )
 
     @Option(name: .customLong("from"), help: ArgumentHelp("The repository to look at, instead of the current directory.", valueName: "dir"))

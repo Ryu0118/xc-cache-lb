@@ -19,7 +19,7 @@ let package = Package(
     targets: [
         .executableTarget(
             name: "xcslot",
-            dependencies: ["XcslotCLI"]
+            dependencies: ["XcslotCLI"],
         ),
         .target(
             name: "XcslotCLI",
@@ -31,7 +31,7 @@ let package = Package(
             ],
             resources: [
                 .embedInCode("Resources/SKILL.md"),
-            ]
+            ],
         ),
         .target(
             name: "XcslotKit",
@@ -39,7 +39,7 @@ let package = Package(
                 .product(name: "FileManagerProtocol", package: "FileManagerProtocol"),
                 .product(name: "ProcessRunning", package: "ProcessRunning"),
                 .product(name: "Subprocess", package: "swift-subprocess"),
-            ]
+            ],
         ),
         .target(
             name: "XcslotTestSupport",
@@ -47,11 +47,11 @@ let package = Package(
                 "XcslotKit",
                 .product(name: "ProcessRunning", package: "ProcessRunning"),
             ],
-            path: "Tests/XcslotTestSupport"
+            path: "Tests/XcslotTestSupport",
         ),
         .testTarget(
             name: "XcslotKitTests",
-            dependencies: ["XcslotKit", "XcslotTestSupport"]
+            dependencies: ["XcslotKit", "XcslotTestSupport"],
         ),
         .testTarget(
             name: "XcslotKitIntegrationTests",
@@ -60,7 +60,7 @@ let package = Package(
                 "XcslotTestSupport",
                 .product(name: "ProcessRunning", package: "ProcessRunning"),
                 .product(name: "Subprocess", package: "swift-subprocess"),
-            ]
+            ],
         ),
         .testTarget(
             name: "XcslotCLIIntegrationTests",
@@ -69,11 +69,11 @@ let package = Package(
                 "XcslotKit",
                 "XcslotTestSupport",
                 .product(name: "ProcessRunning", package: "ProcessRunning"),
-            ]
+            ],
         ),
         .testTarget(
             name: "XcslotCLITests",
-            dependencies: ["XcslotCLI", "XcslotKit", "XcslotTestSupport"]
+            dependencies: ["XcslotCLI", "XcslotKit", "XcslotTestSupport"],
         ),
-    ]
+    ],
 )

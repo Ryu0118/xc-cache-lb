@@ -6,13 +6,13 @@ struct SlotsRemoveCommand: ContextualCommand {
     static let meta = CommandMeta(
         examples: ["xcslot slots remove 2 --yes", "xcslot slots remove --all --yes"],
         errors: [.notARepository, .slotNotFound, .confirmationRequired, .stateInvalid],
-        destructive: true
+        destructive: true,
     )
 
     static let configuration = CommandConfiguration(
         commandName: "remove",
         abstract: "Delete slots and their build data; the next build in a removed slot is a cold one",
-        discussion: meta.helpText
+        discussion: meta.helpText,
     )
 
     @Argument(help: "The slot to remove.")

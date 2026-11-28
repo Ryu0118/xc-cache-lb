@@ -8,7 +8,7 @@ struct DoctorCommand: ContextualCommand {
     static let configuration = CommandConfiguration(
         commandName: "doctor",
         abstract: "Check the tools, the config and the slots root; each failed check says how to fix it",
-        discussion: meta.helpText
+        discussion: meta.helpText,
     )
 
     /// Prints every check and how to fix the ones that failed.

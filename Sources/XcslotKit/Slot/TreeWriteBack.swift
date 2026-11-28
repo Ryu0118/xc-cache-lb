@@ -45,7 +45,7 @@ package struct TreeWriteBack: Sendable {
         top: String,
         slotSource: String,
         state: inout SlotState,
-        operations: MirrorOperations
+        operations: MirrorOperations,
     ) throws -> Decision {
         let reader = operations.reader
         guard let inSlot = try reader.entry(at: slotSource.appending(path)), inSlot.kind != .directory else {

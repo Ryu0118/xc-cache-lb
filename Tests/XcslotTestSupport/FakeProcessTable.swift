@@ -1,5 +1,5 @@
-import XcslotKit
 import Synchronization
+import XcslotKit
 
 /// A process table where exactly the listed pids are alive; `onLookup` lets a test interleave another caller.
 package final class FakeProcessTable: ProcessTable {

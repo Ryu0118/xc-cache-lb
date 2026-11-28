@@ -1,5 +1,5 @@
-@testable import XcslotKit
 import Testing
+@testable import XcslotKit
 
 @Suite("Paths that a case-insensitive volume would merge")
 struct CaseClashTests {

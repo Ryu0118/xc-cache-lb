@@ -1,5 +1,5 @@
-@testable import XcslotKit
 import Testing
+@testable import XcslotKit
 
 @Suite("Splitting xcslot's options from the wrapped command's")
 struct WrappedCommandSplitterTests {

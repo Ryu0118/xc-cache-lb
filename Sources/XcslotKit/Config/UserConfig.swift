@@ -23,7 +23,7 @@ package struct UserConfig: Equatable, Sendable {
             slots: fields.integer("slots", in: 1 ... 16, default: 3),
             maxConcurrent: fields.integer("maxConcurrent", in: 1 ... 32, default: 3),
             waitSeconds: fields.minimumInteger("waitSeconds", minimum: 0, default: 3600),
-            root: fields.optionalString("root")
+            root: fields.optionalString("root"),
         )
         return (config, fields.finish())
     }

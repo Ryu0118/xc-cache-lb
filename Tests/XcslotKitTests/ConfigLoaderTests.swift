@@ -1,6 +1,6 @@
-@testable import XcslotKit
 import Foundation
 import Testing
+@testable import XcslotKit
 
 @Suite("Reading user and project configuration strictly")
 struct ConfigLoaderTests {

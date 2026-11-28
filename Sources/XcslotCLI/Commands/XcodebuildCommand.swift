@@ -10,13 +10,13 @@ struct XcodebuildCommand: ContextualCommand {
             "xcslot xcodebuild --no-wait -scheme App test",
         ],
         errors: [.notARepository, .toolMissing, .slotsBusy, .prepareFailed, .syncFailed, .stateInvalid],
-        passthrough: true
+        passthrough: true,
     )
 
     static let configuration = CommandConfiguration(
         commandName: "xcodebuild",
         abstract: "Run xcodebuild in a warm slot: put `xcslot` in front of the command you already have",
-        discussion: meta.helpText
+        discussion: meta.helpText,
     )
 
     @OptionGroup var options: SlotRunOptions

@@ -9,6 +9,8 @@ excluded:
 included:
   - Sources
   - Tests
+  - E2ETestsPackage/Tests
+  - E2ETestsPackage/Package.swift
   - Package.swift
 
 disabled_rules:

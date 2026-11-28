@@ -1,5 +1,5 @@
-@testable import XcslotKit
 import Testing
+@testable import XcslotKit
 
 @Suite("xcodebuild arguments: tree inputs resolve in the slot, everything else stays where the caller meant it")
 struct ArgumentRewriterTests {
@@ -7,7 +7,7 @@ struct ArgumentRewriterTests {
         currentDirectory: "/w/app/ios",
         worktree: "/w/app",
         slotSource: "/s/1/src",
-        slotDerivedData: "/s/1/DerivedData"
+        slotDerivedData: "/s/1/DerivedData",
     )
 
     @Test("paths are rewritten per option kind and DerivedData is the slot's")

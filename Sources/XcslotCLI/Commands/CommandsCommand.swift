@@ -8,12 +8,12 @@ struct CommandsCommand: ContextualCommand {
     static let configuration = CommandConfiguration(
         commandName: "commands",
         abstract: "List every command with its options, examples and errors, for agents",
-        discussion: meta.helpText
+        discussion: meta.helpText,
     )
 
     /// Prints the catalog.
     func run(context _: CLIContext, presenter: OutputPresenter) async throws -> Int32 {
-        let catalog = CatalogData(version: XcslotVersion.current, commands: try CommandCatalog().entries())
+        let catalog = try CatalogData(version: XcslotVersion.current, commands: CommandCatalog().entries())
         try presenter.success(CommandOutput(data: catalog))
         return 0
     }

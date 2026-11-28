@@ -1,5 +1,5 @@
-@testable import XcslotKit
 import Testing
+@testable import XcslotKit
 
 @Suite("Choosing the slot that is cheapest to rebuild")
 struct SlotOrderingTests {
@@ -20,7 +20,7 @@ struct SlotOrderingTests {
                 candidate(3, source: "/mine", head: "near", usedAt: 1),
                 candidate(4, source: "/other", head: "near", usedAt: 2),
             ],
-            worktree: "/mine"
+            worktree: "/mine",
         ) { $0 == "near" ? 2 : 90 }
         #expect(order == [3, 4, 1, 2])
     }
@@ -29,7 +29,7 @@ struct SlotOrderingTests {
     func tieGoesToLongestUnused() {
         let order = SlotOrdering.order(
             [candidate(1, source: "/a", head: "h", usedAt: 9), candidate(2, source: "/b", head: "h", usedAt: 3)],
-            worktree: "/mine"
+            worktree: "/mine",
         ) { _ in 4 }
         #expect(order == [2, 1])
     }
@@ -38,7 +38,7 @@ struct SlotOrderingTests {
     func unknownDistance() {
         let order = SlotOrdering.order(
             [candidate(1), candidate(2, source: "/a", head: "gone", usedAt: 1), candidate(3, source: "/b", head: "ok", usedAt: 1)],
-            worktree: "/mine"
+            worktree: "/mine",
         ) { $0 == "ok" ? 10 : nil }
         #expect(order == [3, 2, 1])
     }

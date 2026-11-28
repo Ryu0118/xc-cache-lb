@@ -35,7 +35,7 @@ package struct SlotInfo: Equatable, Sendable, Codable {
 
     package init(
         number: Int, path: String, busy: Bool, holder: HolderInfo? = nil, warmFor: String? = nil,
-        head: String? = nil, lastUsed: String? = nil, bytes: Int? = nil
+        head: String? = nil, lastUsed: String? = nil, bytes: Int? = nil,
     ) {
         self.number = number
         self.path = path

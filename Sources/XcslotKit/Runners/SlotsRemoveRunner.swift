@@ -15,7 +15,7 @@ package struct SlotsRemoveRunner: Sendable {
         let repository = try await RepositoryResolver(git: dependencies.git).resolve(from: directory, slotsRoot: settings.root)
         let lock = dependencies.lock
         let housekeeper = SlotHousekeeper(
-            fileManager: dependencies.fileManager, lock: lock, git: dependencies.git, clock: dependencies.clock
+            fileManager: dependencies.fileManager, lock: lock, git: dependencies.git, clock: dependencies.clock,
         )
         let existing = housekeeper.slotNumbers(in: repository.directory)
         guard number != nil || all else {
@@ -26,7 +26,7 @@ package struct SlotsRemoveRunner: Sendable {
             throw XcslotError(
                 .slotNotFound,
                 "This repository has no slot \(number ?? 0)",
-                next: [NextCommand.read(.slotsList, why: "it shows the slots that exist")]
+                next: [NextCommand.read(.slotsList, why: "it shows the slots that exist")],
             )
         }
         guard confirmed else {
@@ -35,7 +35,7 @@ package struct SlotsRemoveRunner: Sendable {
                 "This deletes \(targets.count) slot(s) and their build data",
                 hint: "Run the same command with --yes to delete them",
                 details: ["slots": .array(targets.map(JSONValue.int))],
-                next: [NextCommand.read(.slotsList, why: "it shows what would be deleted, with sizes", flags: [.on("sizes")])]
+                next: [NextCommand.read(.slotsList, why: "it shows what would be deleted, with sizes", flags: [.on("sizes")])],
             )
         }
         var removed: [Int] = []
