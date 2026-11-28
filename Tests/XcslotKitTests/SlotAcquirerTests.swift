@@ -1,3 +1,4 @@
+import XcslotTestSupport
 import FileManagerProtocol
 import Foundation
 @testable import XcslotKit

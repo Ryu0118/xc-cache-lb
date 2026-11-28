@@ -51,7 +51,7 @@ let package = Package(
         ),
         .testTarget(
             name: "XcslotKitTests",
-            dependencies: ["XcslotKit"]
+            dependencies: ["XcslotKit", "XcslotTestSupport"]
         ),
         .testTarget(
             name: "XcslotKitIntegrationTests",
@@ -73,7 +73,7 @@ let package = Package(
         ),
         .testTarget(
             name: "XcslotCLITests",
-            dependencies: ["XcslotCLI", "XcslotKit"]
+            dependencies: ["XcslotCLI", "XcslotKit", "XcslotTestSupport"]
         ),
     ]
 )

@@ -18,7 +18,7 @@ struct SlotHousekeeperTests {
         return slot
     }
 
-    private func housekeeper(_ scratch: Scratch, pid: Int32, alive: [Int32: String], clock: ManualClock) -> SlotHousekeeper {
+    private func housekeeper(_ scratch: Scratch, pid: Int32, alive: [Int32: String], clock: FakeClock) -> SlotHousekeeper {
         let table = StaticProcessTable(alive: alive)
         let lock = DirectoryLock(fileManager: FileManager.default, processes: table, clock: clock, pid: pid)
         return SlotHousekeeper(fileManager: FileManager.default, lock: lock, git: scratch.git, clock: clock)
@@ -29,7 +29,7 @@ struct SlotHousekeeperTests {
         let scratch = try Scratch()
         let root = scratch.path.appending("slots")
         let repo = try await scratch.makeRepo(["A.swift": "a"])
-        let clock = ManualClock(now: Date().timeIntervalSince1970 * 1000)
+        let clock = FakeClock(now: Date().timeIntervalSince1970 * 1000)
         let alive: [Int32: String] = [1: "a", 2: "b"]
         let keeper = housekeeper(scratch, pid: 1, alive: alive, clock: clock)
         let live = root.appending("app-11111111")
@@ -68,7 +68,7 @@ struct SlotHousekeeperTests {
         for day in 10 ..< 25 {
             FileManager.default.createFile(atPath: logs.appending("2026-01-\(day).log"), contents: Data("x".utf8))
         }
-        let clock = ManualClock(now: 0)
+        let clock = FakeClock(now: 0)
         let lock = DirectoryLock(fileManager: FileManager.default, processes: StaticProcessTable(alive: [:]), clock: clock, pid: 1)
         let keeper = SlotHousekeeper(fileManager: FileManager.default, lock: lock, git: Git(tools: scratch.tools), clock: clock)
         keeper.rotateLogs(in: scratch.path, keep: 10)

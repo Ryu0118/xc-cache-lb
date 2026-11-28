@@ -1,15 +1,17 @@
-@testable import XcslotKit
+import XcslotKit
 import Synchronization
 
 /// Remembers every progress line.
-final class RecordingReporter: StatusReporting {
+package final class RecordingReporter: StatusReporting {
     private let recorded = Mutex<[String]>([])
 
-    var lines: [String] {
+    package init() {}
+
+    package var lines: [String] {
         recorded.withLock { $0 }
     }
 
-    func note(_ line: String) {
+    package func note(_ line: String) {
         recorded.withLock { $0.append(line) }
     }
 }
