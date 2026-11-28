@@ -1,9 +1,7 @@
-node_modules/
-dist/
-*.log
-.DS_Store
-*.bun-build
-scripts/art/bezel.png
 .build/
 .swiftpm/
 .mise.local.toml
+dist/
+*.log
+.DS_Store
+scripts/art/bezel.png
