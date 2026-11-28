@@ -9,6 +9,7 @@ let package = Package(
     ],
     products: [
         .executable(name: "xcslot", targets: ["xcslot"]),
+        .executable(name: "xc-cache-lb", targets: ["xc-cache-lb"]),
     ],
     dependencies: [
         .package(url: "https://github.com/apple/swift-argument-parser", from: "1.8.2"),
@@ -20,6 +21,28 @@ let package = Package(
         .executableTarget(
             name: "xcslot",
             dependencies: ["XcslotCLI"],
+        ),
+        .executableTarget(
+            name: "xc-cache-lb",
+            dependencies: ["CacheLBCLI"],
+        ),
+        .target(
+            name: "CacheLBCLI",
+            dependencies: [
+                "CacheLBKit",
+                "XcslotCLI",
+                "XcslotKit",
+                .product(name: "ArgumentParser", package: "swift-argument-parser"),
+                .product(name: "FileManagerProtocol", package: "FileManagerProtocol"),
+                .product(name: "ProcessRunning", package: "ProcessRunning"),
+            ],
+        ),
+        .target(
+            name: "CacheLBKit",
+            dependencies: [
+                "XcslotKit",
+                .product(name: "FileManagerProtocol", package: "FileManagerProtocol"),
+            ],
         ),
         .target(
             name: "XcslotCLI",
@@ -48,6 +71,21 @@ let package = Package(
                 .product(name: "ProcessRunning", package: "ProcessRunning"),
             ],
             path: "Tests/XcslotTestSupport",
+        ),
+        .testTarget(
+            name: "CacheLBKitTests",
+            dependencies: ["CacheLBKit", "XcslotKit", "XcslotTestSupport"],
+        ),
+        .testTarget(
+            name: "CacheLBIntegrationTests",
+            dependencies: [
+                "CacheLBCLI",
+                "CacheLBKit",
+                "XcslotCLI",
+                "XcslotKit",
+                "XcslotTestSupport",
+                .product(name: "ProcessRunning", package: "ProcessRunning"),
+            ],
         ),
         .testTarget(
             name: "XcslotKitTests",

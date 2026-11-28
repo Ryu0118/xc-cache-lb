@@ -61,4 +61,9 @@ package struct RunnerSettings: Equatable, Sendable {
     package let config: UserConfig
     /// Where slots live.
     package let root: String
+
+    package init(config: UserConfig, root: String) {
+        self.config = config
+        self.root = root
+    }
 }

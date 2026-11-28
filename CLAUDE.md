@@ -30,10 +30,15 @@ It is a Swift package (Swift 6.2, macOS 15+) built on `swift-argument-parser`, `
 Sources/xcslot/       @main composition root only
 Sources/XcslotCLI/    ArgumentParser commands, output presenters, the live CLIContext, the embedded agent skill
 Sources/XcslotKit/    Runners (one per use case), capability protocols with their live adapters, and every rule
+Sources/xc-cache-lb/  @main of the second executable, xc-cache-lb (see "xc-cache-lb" below)
+Sources/CacheLBCLI/   xc-cache-lb's commands and live context
+Sources/CacheLBKit/   xc-cache-lb's rules: build key, input manifest, impact estimate, candidate selection and store
 Tests/XcslotKitTests/              fakes, no real processes
 Tests/XcslotKitIntegrationTests/   real git, real files, real child processes
 Tests/XcslotCLITests/              commands against a fake context
 Tests/XcslotCLIIntegrationTests/   the whole CLI in-process against real git and real processes
+Tests/CacheLBKitTests/            xc-cache-lb's rules against fakes
+Tests/CacheLBIntegrationTests/    xc-cache-lb against real git, real clones and real child processes
 Tests/XcslotTestSupport/           fakes and the real-git scratch helpers the test targets share
 E2ETestsPackage/                   the built binary against real xcodebuild (separate package)
 ```

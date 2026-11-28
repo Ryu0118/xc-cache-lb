@@ -2,7 +2,7 @@ import Foundation
 
 /// One command's time in one slot it holds: sync, prepare, run, write back, hand out. The caller takes the slot and
 /// releases it; the session never leaves a lock behind except the build permit it releases itself.
-struct SlotSession {
+package struct SlotSession {
     let dependencies: SlotDependencies
     let request: SlotRunRequest
     let repository: Repository
@@ -11,12 +11,31 @@ struct SlotSession {
     let project: ProjectConfig
     let settings: RunnerSettings
 
+    /// A session for `request`, run from `directory` in `slot`, which the caller holds.
+    package init(
+        dependencies: SlotDependencies,
+        request: SlotRunRequest,
+        repository: Repository,
+        slot: SlotPaths,
+        directory: String,
+        project: ProjectConfig,
+        settings: RunnerSettings,
+    ) {
+        self.dependencies = dependencies
+        self.request = request
+        self.repository = repository
+        self.slot = slot
+        self.directory = directory
+        self.project = project
+        self.settings = settings
+    }
+
     private var states: SlotStateStore {
         SlotStateStore(fileManager: dependencies.fileManager)
     }
 
     /// Runs the command in the slot and returns its exit status.
-    func run(head: String, label: String, wait: WaitPolicy, acquirer: SlotAcquirer) async throws -> Int32 {
+    package func run(head: String, label: String, wait: WaitPolicy, acquirer: SlotAcquirer) async throws -> Int32 {
         var state = states.read(at: slot.state)
         _ = try await acquirer.ensureCheckout(repository: repository, slot: slot, head: head)
         try await sync(head: head, state: &state)

@@ -23,7 +23,7 @@ rules:
   doc: CLAUDE.md
   message: Package.swift changed; review the package architecture and dependencies
     in CLAUDE.md.
-  checksum: 7bdefeea0bcf43f9d5e1dc0e62fa88419b4f61361469b3943b28081b26ab35d9
+  checksum: 0e9f4d810519e78fb0bd5c00680b5a37acab5e9eeae148a8e58106d16fe4889d
 - name: claude-mise-tasks
   sources:
   - .mise.toml

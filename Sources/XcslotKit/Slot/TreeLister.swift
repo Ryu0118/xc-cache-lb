@@ -2,18 +2,24 @@ import FileManagerProtocol
 import Foundation
 
 /// Lists the files of a worktree that a slot mirrors, as git sees them.
-struct TreeLister {
+package struct TreeLister {
     /// A folder xcslot marks as holding products it handed out; such a folder is an output, never a build input.
     static let productsMarker = ".xcslot-products"
 
     let git: any GitRunning
     let fileManager: any FileManagerProtocol
 
+    /// A lister that asks `git` and checks `fileManager`.
+    package init(git: any GitRunning, fileManager: any FileManagerProtocol) {
+        self.git = git
+        self.fileManager = fileManager
+    }
+
     /// Ignored files pulled in by `includeIgnored` must never drag fetched or generated trees along.
     private static let neverMirrored: Set = [".build", "DerivedData", "Derived", "Pods", "node_modules"]
 
     /// Tracked and untracked-unignored files, plus the ignored ones the project names as build inputs.
-    func list(top: String, includeIgnored: [String]) async throws -> [String] {
+    package func list(top: String, includeIgnored: [String]) async throws -> [String] {
         // A checked-out submodule is listed by its files; on its own, a gitlink is a directory that mirrors as nothing.
         let tracked = try await git.list(["ls-files", "-c", "--recurse-submodules"], in: top)
         let untracked = try await untracked(in: top, prefix: "")
