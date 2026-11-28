@@ -42,7 +42,11 @@ let package = Package(
         ),
         .testTarget(
             name: "XcslotKitIntegrationTests",
-            dependencies: ["XcslotKit"]
+            dependencies: [
+                "XcslotKit",
+                .product(name: "ProcessRunning", package: "ProcessRunning"),
+                .product(name: "Subprocess", package: "swift-subprocess"),
+            ]
         ),
         .testTarget(
             name: "XcslotCLITests",
