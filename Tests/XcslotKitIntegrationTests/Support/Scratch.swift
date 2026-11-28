@@ -35,13 +35,6 @@ final class Scratch: Sendable {
         try await sh(directory, ["git", "-c", "user.name=Test", "-c", "user.email=test@example.invalid", "-c", "commit.gpgsign=false"] + arguments)
     }
 
-    private func sh(_ directory: String, _ argv: [String]) async throws {
-        let result = try await tools.run(argv, in: directory)
-        guard result.code == 0 else {
-            throw XcslotError(.internalError, "\(argv.joined(separator: " ")): \(result.standardError)")
-        }
-    }
-
     func write(_ root: String, _ files: [String: String]) throws {
         for (name, content) in files {
             let url = URL(filePath: root).appending(path: name)
@@ -81,5 +74,12 @@ final class Scratch: Sendable {
         try FileManager.default.createDirectory(atPath: slot.directory, withIntermediateDirectories: true)
         try await sh(repo, "git", "worktree", "add", "-q", "--detach", slot.source, "HEAD")
         return slot
+    }
+
+    private func sh(_ directory: String, _ argv: [String]) async throws {
+        let result = try await tools.run(argv, in: directory)
+        guard result.code == 0 else {
+            throw XcslotError(.internalError, "\(argv.joined(separator: " ")): \(result.standardError)")
+        }
     }
 }
