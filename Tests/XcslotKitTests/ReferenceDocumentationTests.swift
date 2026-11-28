@@ -20,6 +20,20 @@ struct ReferenceDocumentationTests {
         #expect(fresh == reference, "docs/reference.md output tables are stale: run `mise run docs`")
     }
 
+    @Test("the error table in the reference lists every error code with its exit status")
+    func errorTableMatchesCodes() throws {
+        let reference = try String(contentsOfFile: Self.referencePath, encoding: .utf8)
+        var documented: [String: Int32] = [:]
+        for line in reference.split(separator: "\n") where line.hasPrefix("| `") {
+            let cells = line.split(separator: "|").map { $0.trimmingCharacters(in: .whitespaces) }
+            if cells.count >= 2, let status = Int32(cells[1]) {
+                documented[cells[0].trimmingCharacters(in: CharacterSet(charactersIn: "`"))] = status
+            }
+        }
+        let actual = Dictionary(uniqueKeysWithValues: ErrorCode.allCases.map { ($0.rawValue, $0.exitCode) })
+        #expect(documented == actual)
+    }
+
     @Test("a fully populated slots list encodes exactly the documented fields, no more and no fewer")
     func slotsListFieldsMatch() throws {
         let repository = RepositorySlots(repository: "/r", directory: "/d", slots: [

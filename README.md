@@ -46,7 +46,8 @@ first build drops from 85 s to 3.9 s; [benchmarks](docs/benchmarks.md) has the m
 brew install ertembiyik/tap/xcslot
 ```
 
-macOS, Apple silicon and Intel.
+macOS, Apple silicon and Intel. To build it yourself, with Xcode 26 or later: `swift build -c release`, and the binary
+is `.build/release/xcslot`.
 
 ### Your agent
 
