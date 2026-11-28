@@ -23,10 +23,10 @@ package enum XcslotEntryPoint {
         } catch {
             return report(parseError: error, context: context, presenter: presenter)
         }
+        guard let contextual = command as? any ContextualCommand else {
+            return showHelp(of: command, context: context, presenter: presenter)
+        }
         do {
-            guard let contextual = command as? any ContextualCommand else {
-                throw XcslotError(.internalError, "\(type(of: command)) cannot run")
-            }
             return try await contextual.run(context: context, presenter: presenter)
         } catch let error as XcslotError {
             presenter.failure(error)
@@ -35,6 +35,18 @@ package enum XcslotEntryPoint {
             // Reaching here is a bug in xcslot, not something the caller did.
             presenter.failure(XcslotError(.internalError, String(describing: error)))
             return ErrorCode.internalError.exitCode
+        }
+    }
+
+    /// ArgumentParser answers `--help` and `help <command>` with a command of its own whose `run` throws the help
+    /// request; presenting that request prints the right help and succeeds.
+    private static func showHelp(of command: any ParsableCommand, context: CLIContext, presenter: OutputPresenter) -> Int32 {
+        do {
+            var help = command
+            try help.run()
+            return 0
+        } catch {
+            return report(parseError: error, context: context, presenter: presenter)
         }
     }
 
