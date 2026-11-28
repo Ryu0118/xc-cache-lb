@@ -1,0 +1,19 @@
+rules:
+- name: rules-lint-and-format
+  sources:
+  - .swiftformat
+  - .swiftlint.yml
+  - .my-swift-linter.yml
+  doc: .agents/rules/lint-and-format.md
+  message: A lint or format config changed; update .agents/rules/lint-and-format.md
+    to match.
+  checksum: 3c68be4f9433dfdbd92e4355da94a6a502fb0e693f8d923829e5929258611061
+- name: rules-workflow
+  sources:
+  - .gitnagg.yml
+  - .githooks/pre-commit
+  - .githooks/pre-push
+  - scripts/lint-staged.sh
+  doc: .agents/rules/workflow.md
+  message: A commit gate or hook changed; update .agents/rules/workflow.md to match.
+  checksum: be6c0d95dfba25fad025fdfa4df30901190fc6f2ed2d1fbcb0fdeac8c2ebbcc4
