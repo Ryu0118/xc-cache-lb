@@ -59,7 +59,7 @@ package struct PrepareRunner: Sendable {
 
     private func snapshot(of paths: [String]) throws -> [String: Snapshot] {
         var snapshot: [String: Snapshot] = [:]
-        let reader = FileEntryReader(fileManager: fileManager)
+        let reader = FileEntryReader()
         for path in paths {
             guard let entry = try reader.entry(at: path), let content = fileManager.contents(atPath: path) else {
                 continue

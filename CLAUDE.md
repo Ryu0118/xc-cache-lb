@@ -136,6 +136,9 @@ reply list every inconsistency you found between the documentation and the code.
   a line that mentions no slot path passes through as raw bytes, never decoded.
 - **`xcodebuild -list` without `-derivedDataPath` writes package checkouts into Xcode's default DerivedData.**
   Metadata queries go through the slot too.
+- **A sync stats every mirrored file on both sides.** `FileEntryReader` calls `lstat(2)` directly: through
+  `FileManager.attributesOfItem` the same sync took 2.2 s on a 15,000-file repository where a warm one now takes
+  0.3 s. It also yields the nanosecond mtime and the full `st_mode`, as the earlier releases recorded them.
 - **`FileHandle` is only for tails of files.** `MachOProbe` reads four bytes and `RunLog` appends to a log that can
   run to hundreds of megabytes; everything else goes through `FileManagerProtocol`.
 

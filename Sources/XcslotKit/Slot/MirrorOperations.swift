@@ -9,7 +9,7 @@ struct MirrorOperations {
 
     init(fileManager: some FileManagerProtocol) {
         self.fileManager = fileManager
-        reader = FileEntryReader(fileManager: fileManager)
+        reader = FileEntryReader()
     }
 
     /// Whether `destination` already holds what `source` holds.

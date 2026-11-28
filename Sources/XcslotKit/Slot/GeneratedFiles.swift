@@ -10,7 +10,7 @@ struct GeneratedFiles {
 
     init(fileManager: some FileManagerProtocol) {
         self.fileManager = fileManager
-        reader = FileEntryReader(fileManager: fileManager)
+        reader = FileEntryReader()
     }
 
     /// Every regular file under a directory of `directory` whose name matches one of `outputs`.

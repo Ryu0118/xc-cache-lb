@@ -32,10 +32,11 @@ struct MirrorRun {
         var changed = 0
         for (path, source) in plan.sources {
             let inPlace = try operations.realParent(of: path, in: slotSource, known: &known) != nil
-            if try update(path, source: source, inPlace: inPlace, before: previous[path]) {
+            let outcome = try update(path, source: source, inPlace: inPlace, before: previous[path])
+            if outcome.changed {
                 changed += 1
             }
-            if let mirrored = try reader.entry(at: slotSource.appending(path)) {
+            if let mirrored = outcome.destination {
                 files[path] = FileMirror(source: source.stamp, destination: mirrored.stamp)
             }
         }
@@ -70,22 +71,27 @@ struct MirrorRun {
         return true
     }
 
-    private func update(_ path: String, source: FileEntry, inPlace: Bool, before: FileMirror?) throws -> Bool {
+    private struct Outcome {
+        let changed: Bool
+        let destination: FileEntry?
+    }
+
+    private func update(_ path: String, source: FileEntry, inPlace: Bool, before: FileMirror?) throws -> Outcome {
         let from = plan.top.appending(path)
         let to = slotSource.appending(path)
         let current = try reader.entry(at: to)
         if inPlace, let before, before.source == source.stamp, before.destination == current?.stamp {
-            return false
+            return Outcome(changed: false, destination: current)
         }
         if try !inPlace || !operations.sameContent(source: from, entry: source, destination: to) {
             try operations.makeParent(of: path, in: slotSource)
             try operations.copy(source: from, entry: source, destination: to)
-            return true
+            return try Outcome(changed: true, destination: reader.entry(at: to))
         }
         guard source.kind != .symlink, let current, current.permissions != source.permissions else {
-            return false
+            return Outcome(changed: false, destination: current)
         }
         try operations.fileManager.setAttributes([.posixPermissions: source.permissions], ofItemAtPath: to)
-        return true
+        return try Outcome(changed: true, destination: reader.entry(at: to))
     }
 }
