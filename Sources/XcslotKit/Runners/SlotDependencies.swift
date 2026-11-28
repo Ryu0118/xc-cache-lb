@@ -15,7 +15,7 @@ package struct SlotDependencies: Sendable {
     /// Time and waiting.
     package let clock: any Clocking
     /// Where progress lines go.
-    package let reporter: any ProgressReporting
+    package let reporter: any StatusReporting
     /// Where the wrapped command's output goes.
     package let output: any OutputWriting
     /// What xcslot takes from its own process.
@@ -28,7 +28,7 @@ package struct SlotDependencies: Sendable {
         children: some ChildProcessRunning,
         processes: some ProcessTable,
         clock: some Clocking,
-        reporter: some ProgressReporting,
+        reporter: some StatusReporting,
         output: some OutputWriting,
         environment: HostEnvironment
     ) {

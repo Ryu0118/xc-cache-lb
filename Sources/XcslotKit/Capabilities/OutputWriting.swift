@@ -1,7 +1,7 @@
 import Foundation
 
 /// Where the wrapped command's own output goes. stdout belongs to the wrapped command; xcslot's lines use
-/// `ProgressReporting`.
+/// `StatusReporting`.
 package protocol OutputWriting: Sendable {
     /// Writes bytes to stdout.
     func writeStandardOutput(_ data: Data)

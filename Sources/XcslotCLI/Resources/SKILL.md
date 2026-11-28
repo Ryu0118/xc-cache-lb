@@ -1,0 +1,1 @@
+../../../skills/xcslot/SKILL.md

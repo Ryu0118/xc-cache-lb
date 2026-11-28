@@ -10,7 +10,7 @@ package struct SlotAcquirer: Sendable {
     private let fileManager: any FileManagerProtocol
     private let lock: DirectoryLock
     private let clock: any Clocking
-    private let reporter: any ProgressReporting
+    private let reporter: any StatusReporting
     private let states: SlotStateStore
 
     /// Creates an acquirer; `lock` identifies this process as the holder.
@@ -19,7 +19,7 @@ package struct SlotAcquirer: Sendable {
         fileManager: some FileManagerProtocol,
         lock: DirectoryLock,
         clock: some Clocking,
-        reporter: some ProgressReporting
+        reporter: some StatusReporting
     ) {
         self.git = git
         self.fileManager = fileManager

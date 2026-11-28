@@ -7,10 +7,10 @@ package struct PrepareRunner: Sendable {
     package typealias Execute = @Sendable (_ argv: [String], _ directory: String) async throws -> Int32
 
     private let fileManager: any FileManagerProtocol
-    private let reporter: any ProgressReporting
+    private let reporter: any StatusReporting
 
     /// Creates a runner that reports each step it starts.
-    package init(fileManager: some FileManagerProtocol, reporter: some ProgressReporting) {
+    package init(fileManager: some FileManagerProtocol, reporter: some StatusReporting) {
         self.fileManager = fileManager
         self.reporter = reporter
     }

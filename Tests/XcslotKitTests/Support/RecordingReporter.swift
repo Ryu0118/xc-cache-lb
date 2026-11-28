@@ -2,7 +2,7 @@
 import Synchronization
 
 /// Remembers every progress line.
-final class RecordingReporter: ProgressReporting {
+final class RecordingReporter: StatusReporting {
     private let recorded = Mutex<[String]>([])
 
     var lines: [String] {

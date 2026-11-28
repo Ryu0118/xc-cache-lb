@@ -26,6 +26,11 @@ let package = Package(
             dependencies: [
                 "XcslotKit",
                 .product(name: "ArgumentParser", package: "swift-argument-parser"),
+                .product(name: "FileManagerProtocol", package: "FileManagerProtocol"),
+                .product(name: "ProcessRunning", package: "ProcessRunning"),
+            ],
+            resources: [
+                .embedInCode("Resources/SKILL.md"),
             ]
         ),
         .target(
