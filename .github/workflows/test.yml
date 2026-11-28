@@ -1,0 +1,68 @@
+name: Test
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    name: Lint
+    runs-on: macos-26
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: jdx/mise-action@v3
+
+      - name: SwiftFormat
+        run: mise exec -- swiftformat --lint --config .swiftformat .
+
+      - name: SwiftLint
+        run: mise exec -- swiftlint lint --config .swiftlint.yml --strict --no-cache
+
+      - name: my-swift-linter
+        run: mise exec -- my-swift-linter --config .my-swift-linter.yml --no-cache Sources Tests E2ETestsPackage/Tests Package.swift
+
+  build-and-test:
+    name: Build and Test
+    needs: lint
+    runs-on: macos-26
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - run: swift --version
+      - run: swift build
+      - run: swift test
+
+  # Real xcodebuild, APFS clones and dsymutil. There is no merge queue on a personal account, so this is a required
+  # check on the pull request itself.
+  e2e:
+    name: End to end
+    needs: lint
+    runs-on: macos-26
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - run: swift build
+      - name: real xcodebuild on a generated Swift package
+        working-directory: E2ETestsPackage
+        run: swift test
+        env:
+          XCSLOT_E2E: "1"
+      - name: the release binary runs on a Mac
+        run: |
+          ./scripts/release-build.sh
+          ./dist/xcslot-darwin-arm64 doctor
+      - name: the Homebrew formula passes brew style
+        run: |
+          mkdir -p "$RUNNER_TEMP/Formula"
+          printf '%064d  xcslot-darwin-arm64\n%064d  xcslot-darwin-x64\n' 0 1 > "$RUNNER_TEMP/checksums.txt"
+          sh .github/scripts/formula.sh v0.0.0 "$RUNNER_TEMP/checksums.txt" > "$RUNNER_TEMP/Formula/xcslot.rb"
+          brew style "$RUNNER_TEMP/Formula/xcslot.rb"

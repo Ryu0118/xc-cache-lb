@@ -1,6 +1,6 @@
 name: release
 
-# A tag vX.Y.Z that matches package.json builds the binaries, publishes a GitHub Release and updates the
+# A tag vX.Y.Z that matches XcslotVersion.current builds the binaries, publishes a GitHub Release and updates the
 # Homebrew formula. Every step can be rerun.
 on:
   push:
@@ -13,20 +13,20 @@ jobs:
   release:
     runs-on: macos-26
     environment: release
-    timeout-minutes: 20
+    timeout-minutes: 40
     steps:
-      - uses: actions/checkout@v5
-      - uses: oven-sh/setup-bun@v2
-        with:
-          bun-version-file: package.json
-      - run: bun install --frozen-lockfile
-      - name: the tag matches package.json
-        run: test "v$(bun -e 'console.log((await Bun.file("package.json").json()).version)')" = "$GITHUB_REF_NAME"
-      - run: bun run verify
-      - run: bun test test/e2e.test.ts
+      - uses: actions/checkout@v7
+      - uses: jdx/mise-action@v3
+      - name: the tag matches XcslotVersion.current
+        run: |
+          version=$(sed -n 's/.*static let current = "\(.*\)"/\1/p' Sources/XcslotKit/XcslotVersion.swift)
+          test "v$version" = "$GITHUB_REF_NAME"
+      - run: swift test
+      - name: real xcodebuild on a generated Swift package
+        run: swift build && cd E2ETestsPackage && swift test
         env:
           XCSLOT_E2E: "1"
-      - run: bun scripts/build.ts
+      - run: ./scripts/release-build.sh
       - name: the binary runs and reports this version
         run: test "$(./dist/xcslot-darwin-arm64 --version)" = "${GITHUB_REF_NAME#v}"
       - name: checksums

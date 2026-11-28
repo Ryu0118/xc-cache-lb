@@ -43,11 +43,22 @@ description = "Build the executable package"
 run = "swift build"
 
 [tasks.test]
-description = "Run the test suite"
+description = "Run the unit and integration tests"
 run = "swift test"
 
+[tasks.e2e]
+description = "Run the end-to-end tests against the debug build, with real xcodebuild (macOS, about 10 s warm)"
+run = [
+    "swift build",
+    "cd E2ETestsPackage && XCSLOT_E2E=1 swift test",
+]
+
+[tasks.docs]
+description = "Regenerate the output tables in docs/reference.md from the Swift output types"
+run = "XCSLOT_UPDATE_DOCS=1 swift test --filter ReferenceDocumentationTests"
+
 [tasks.check]
-description = "Format, lint, build, and test"
+description = "Format, lint, build, test, and check the docs"
 run = [
     "mise run format",
     "mise run lint",
@@ -68,6 +79,10 @@ run = "docsync update-checksum --config docsync.yml"
 [tasks.run]
 description = "Run the executable"
 run = "swift run xcslot"
+
+[tasks.release-build]
+description = "Build the two standalone macOS binaries into dist/"
+run = "./scripts/release-build.sh"
 
 [tasks.setup-hooks]
 description = "Configure Git to use the shared hooks"
