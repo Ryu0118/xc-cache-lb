@@ -90,7 +90,7 @@ package struct CandidateSelector: Sendable {
         return RankedOption(slot: slot.number, candidate: stored.record, estimate: estimate, actionUnits: action, resident: slot.resident == stored.record.id, occupancy: slot.occupancy)
     }
 
-    /// Among near-equal options: a candidate over a cold slot, the one the slot already holds (no restore, no re-plan), the build's own worktree, the newer and the more useful
+    /// Among near-equal options: a candidate over a cold slot, the one the slot already holds (no restore to pay for), the build's own worktree, the newer and the more useful
     /// candidate, the emptier slot for a cold start, then the lower slot and id so the order is deterministic.
     private static func precedes(_ lhs: RankedOption, _ rhs: RankedOption, request: SelectionRequest) -> Bool {
         let left = priority(lhs, request: request)

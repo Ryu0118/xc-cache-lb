@@ -13,10 +13,9 @@ package struct RankedOption: Equatable, Sendable {
     /// How many candidates are saved at the slot's path.
     package let occupancy: Int
 
-    /// What switching to a candidate costs beyond the files it leaves to compile, as a share of a cold build. On a
-    /// project with a large package graph, Xcode plans the build again after a candidate is restored (measured on a
-    /// 26,000-file workspace: a restored candidate re-planned, a slot that already held it did not), so staying put is
-    /// worth a little.
+    /// What switching to a candidate costs beyond the files it leaves to compile, as a share of a cold build. The
+    /// restore clones the slot's checkout and build data back (about 30 s for a 26,000-file workspace on a loaded
+    /// machine), so staying put is worth a little. It does not make Xcode plan again: that follows the environment.
     package static let restoreShare = 0.01
 
     package init(slot: Int, candidate: CandidateRecord?, estimate: ImpactEstimate, actionUnits: Double, resident: Bool, occupancy: Int = 0) {

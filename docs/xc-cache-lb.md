@@ -83,10 +83,16 @@ was under a load average of 30 to 170 from other work. One slot; B is `HEAD~10` 
   builds did. The estimate is not accurate in size: it said 351 against 1,189 files for C and the builds said 596
   against 693, and for the shared-module edit it said 275 against a real 1,061, because a new public symbol makes
   almost every dependent recompile and the estimator only counts a quarter of them. Two comparisons are a small sample.
-- **A restored candidate is planned again; a slot that holds it is not.** A build of unchanged A after a restore
-  printed a new build description (the same signature as A's first build) and took 138 s; the same build with the slot
-  already holding A planned nothing and took 45 s. A 12-file toy package does not show it. xcslot planned in 4 of the 5
-  builds, xc-cache-lb in all 5, so it does not save planning. This is why a restore is charged in the estimate.
+- **Planning is not caused by a restore; it follows the caller's environment.** Two builds of unchanged A that both
+  restored the same candidate printed different build description signatures, and the build that found the slot
+  holding A printed none, while its environment matched the one before. A re-run with the environment held fixed (a
+  clone of the build data, of the checkout, and of both, on this project) planned nothing. On a toy package, changing
+  the value of any one variable (`HERDR_PANE_ID`, `PATH`, anything but `TMPDIR`) planned the build again. xcslot and
+  xc-cache-lb now leave out more per-terminal variables, but the benchmark's own variables were not recorded, so which
+  one differed in these builds is not known. xcslot planned in 4 of the 5 builds, xc-cache-lb in all 5.
+- **A restore costs the clone, which is real.** Cloning this project's checkout (26,000 files) took about 30 s and its
+  build data about 6 s on a loaded machine, so a restore is charged 1 % of a cold build in the estimate and a slot that
+  already holds the candidate wins a near-tie.
 - **Disk.** The first candidate cost about 1.1 GB on top of the 13.4 GB the slot itself takes; each later one cost the
   blocks that differ from its neighbour (0.7 to 3.2 GB here). The volume was shared with other work, so these are
   indications, not totals.
