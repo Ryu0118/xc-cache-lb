@@ -107,7 +107,8 @@ struct RunInSlotTests {
         func session(_ id: String, _ directory: String) -> [String: String] {
             [
                 "PATH": path, "PWD": directory, "OLDPWD": "/elsewhere/\(id)", "SHLVL": id, "TERM_SESSION_ID": id,
-                "CLAUDE_CODE_SESSION_ID": id, "CODEX_THREAD_ID": id, "KEEP_ME": "1",
+                "CLAUDE_CODE_SESSION_ID": id, "CODEX_THREAD_ID": id, "HERDR_PANE_ID": id, "GHOSTTY_SURFACE_ID": id,
+                "ZENO_PID": id, "__MISE_SESSION": id, "KEEP_ME": "1",
             ]
         }
         func seen(_ directory: String, _ id: String) async -> String {
@@ -119,7 +120,7 @@ struct RunInSlotTests {
         #expect(await seen(second, "2") == first)
         #expect(first.contains("KEEP_ME=1\n"))
         #expect(first.range(of: #"(?m)^PWD=.*/1/src$"#, options: .regularExpression) != nil)
-        #expect(first.range(of: #"(?m)^(OLDPWD|TERM_SESSION_ID|CLAUDE_|CODEX_|XCSLOT_WORKTREE)"#, options: .regularExpression) == nil)
+        #expect(first.range(of: #"(?m)^(OLDPWD|TERM_SESSION_ID|CLAUDE_|CODEX_|HERDR_|GHOSTTY_|ZENO_|__MISE_|XCSLOT_WORKTREE)"#, options: .regularExpression) == nil)
 
         let run = await harness.run(["run", "--", "sh", "-c", "echo $XCSLOT_WORKTREE"], in: second)
         #expect(run.stdout == "\(second)\n")

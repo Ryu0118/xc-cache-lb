@@ -16,8 +16,15 @@ package enum ChildEnvironment {
         "OLDPWD", "SHLVL", "_", "TERM_SESSION_ID", "ITERM_SESSION_ID", "SECURITYSESSIONID",
         "Apple_PubSub_Socket_Render", "TMUX", "TMUX_PANE", "WINDOWID", "TERM_PROGRAM", "TERM_PROGRAM_VERSION",
         "LC_TERMINAL", "LC_TERMINAL_VERSION", "XPC_FLAGS", "XPC_SERVICE_NAME", "__CFBundleIdentifier",
+        "AI_AGENT", "LaunchInstanceID", "MISE_SHELL",
     ]
-    private static let sessionPrefixes = ["CLAUDE_", "CLAUDECODE", "CODEX_", "CURSOR_"]
+    /// Agents, terminals, multiplexers and shell hooks that put a pane, surface, socket or pid into the environment.
+    /// On Xcode 27.2, changing the value of any one variable (not only these)
+    /// made the next build plan again, so every caller must reach Xcode with the same set.
+    private static let sessionPrefixes = [
+        "CLAUDE_", "CLAUDECODE", "CODEX_", "CURSOR_", "GHOSTTY_", "HERDR_", "ZENO_", "WEZTERM_", "KITTY_",
+        "ALACRITTY_", "VSCODE_", "ZELLIJ", "WARP_", "__MISE_",
+    ]
 
     /// `environment` without git's repository variables.
     package static func withoutGitRepository(_ environment: [String: String]) -> [String: String] {
