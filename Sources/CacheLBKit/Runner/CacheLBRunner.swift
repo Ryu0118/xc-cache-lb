@@ -1,6 +1,6 @@
 import FileManagerProtocol
 import Foundation
-import XcslotKit
+import SlotKit
 
 /// Builds with the cache that suits the build: takes the free slot and saved candidate that leave the least to do,
 /// restores the candidate into the slot, runs xcodebuild there, and saves a successful result as a new candidate.

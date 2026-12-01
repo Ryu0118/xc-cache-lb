@@ -1,5 +1,5 @@
 import FileManagerProtocol
-import XcslotKit
+import SlotKit
 
 /// Marks a candidate as in use by a running build, so pruning leaves it alone. A lease is a lock owned by a pid and
 /// that process's start time, so a build that died stops holding it.

@@ -1,6 +1,6 @@
 import FileManagerProtocol
 import Foundation
-import XcslotKit
+import SlotKit
 
 /// Describes a worktree's build inputs, uncommitted and untracked changes included, using the same file set the slot
 /// mirror copies (`TreeLister`), so the manifest and the slot cannot disagree about what a build input is.

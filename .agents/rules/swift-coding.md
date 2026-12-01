@@ -44,7 +44,7 @@ SOLID principles live in `coding-rules.md`; lint-enforced details in `lint-and-f
   quirk), failure, fallback, cancellation, or ownership. Do not comment self-explanatory code.
 - Use `//` for a local, non-obvious reason or invariant; use `///` for a package/public API contract: behavior,
   inputs, outputs, errors, isolation, or lifetime.
-- Every `package` or `public` declaration in `XcslotKit` and `XcslotCLI` needs a `///` doc comment (enforced by the
+- Every `package` or `public` declaration in `SlotKit` and `SlotCLI` needs a `///` doc comment (enforced by the
   `missing-docs` AST lint rule). Initializers, `CodingKeys`, `errorDescription`, `==`, and result-builder /
   string-interpolation hooks are exempt.
 - Use DocC for concepts that span several symbols or workflow steps (slot lifecycle, sync and write-back). Keep a
@@ -78,7 +78,7 @@ SOLID principles live in `coding-rules.md`; lint-enforced details in `lint-and-f
 ## Testing
 
 - Use Swift Testing only (`import Testing`, `@Test`, `@Suite`, `#expect`, `#require`). Do not use XCTest.
-- Import the module under test with `@testable import XcslotKit` (or `XcslotCLI` in `XcslotCLITests`).
+- Import the module under test with `@testable import SlotKit` (or `SlotCLI` in `SlotCLITests`).
 - Test functions use lowerCamelCase names, never a `test` prefix, underscores, or backtick phrases. Put the
   human-readable sentence in `@Test("…")`, and make it add information beyond the function name. `@Suite`
   descriptions must describe behavior, not repeat the type name.

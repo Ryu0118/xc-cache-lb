@@ -1,4 +1,4 @@
-import XcslotKit
+import SlotKit
 
 /// The repository a command was started in and where its candidates live.
 package struct RepositoryContext: Sendable {

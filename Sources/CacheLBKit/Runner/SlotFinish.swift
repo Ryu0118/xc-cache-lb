@@ -1,5 +1,5 @@
 import Foundation
-import XcslotKit
+import SlotKit
 
 /// What happens after a successful build: what it taught is kept, and the slot is saved as a candidate unless the
 /// build changed nothing. A failed build never gets here, so it never replaces or adds a candidate.

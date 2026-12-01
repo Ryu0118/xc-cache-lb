@@ -1,5 +1,5 @@
-import XcslotCLI
-import XcslotKit
+import SlotCLI
+import SlotKit
 
 /// xc-cache-lb's own lines: prefixed with `xc-cache-lb:` on stderr, so the build's stdout stays the build's.
 package struct CacheLBProgress: StatusReporting {

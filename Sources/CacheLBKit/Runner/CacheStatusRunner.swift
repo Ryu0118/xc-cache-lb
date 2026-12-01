@@ -1,5 +1,5 @@
 import Foundation
-import XcslotKit
+import SlotKit
 
 /// Shows the repository's slots, saved candidates and what pruning would do.
 package struct CacheStatusRunner: Sendable {

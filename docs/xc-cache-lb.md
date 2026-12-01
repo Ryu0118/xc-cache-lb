@@ -46,9 +46,9 @@ from whichever candidate suits them.
      edges are learned from earlier builds' logs (`knowledge.json`), and fall back to folders when nothing is known;
    - a changed project file, package manifest or `.xcconfig` costs half the tree; a changed resource costs 0.3;
      documents cost nothing;
-   - restoring a candidate costs a little (1% of a cold build) when the slot does not already hold it: on a large
-     package graph Xcode plans the build again after a restore (see the measurements below), so among near-equal
-     options the one the slot holds wins;
+   - restoring a candidate costs a little (1% of a cold build) when the slot does not already hold it, because
+     the restore clones the checkout and build data back (see the measurements below), so among near-equal options
+     the one the slot holds wins;
    - an action that does more than the candidate's builds (tests after a plain build) adds a share;
    - **what earlier builds actually did**: every successful start from a candidate compares the source files the build
      compiled with the estimate. A candidate that kept compiling more than estimated is ranked up to 3 times farther
@@ -112,8 +112,9 @@ was under a load average of 30 to 170 from other work. One slot; B is `HEAD~10` 
 - Learned target mapping and dependency edges come from successful builds' logs; until the first build it falls back
   to folders (`Sources/Name`).
 - Clones share blocks until either side changes, so bytes cannot be attributed to one candidate and the limits are counts.
-- Restoring costs about a third of a second per 12,000 files (`clonefile(2)`), plus deleting the replaced data, which
-  is done after the slot is released. On a volume without clones it is a full copy.
+- Restoring clones the checkout and build data with `clonefile(2)`, plus deleting the replaced data, which is done
+  after the slot is released: about a third of a second per 12,000 files on an idle Mac, and about 36 s for the
+  26,000-file project measured above on a loaded one. On a volume without clones it is a full copy.
 
 ## Storage
 

@@ -7,7 +7,7 @@ rules:
   doc: .agents/rules/lint-and-format.md
   message: A lint or format config changed; update .agents/rules/lint-and-format.md
     to match.
-  checksum: ffccc282868796b9ad14f8822095c9a92594c1c7987fa7f4d59dafb855e63aa8
+  checksum: c17937b546f68aaabebd985a574b7b0f725e69fd5c9004365091e94dcf5df9e2
 - name: rules-workflow
   sources:
   - .gitnagg.yml
@@ -23,7 +23,7 @@ rules:
   doc: CLAUDE.md
   message: Package.swift changed; review the package architecture and dependencies
     in CLAUDE.md.
-  checksum: 0e9f4d810519e78fb0bd5c00680b5a37acab5e9eeae148a8e58106d16fe4889d
+  checksum: 56bc1614f5431902eb45c2b3738d43045e83882ac117a7e14b8b6c193514b9bb
 - name: claude-mise-tasks
   sources:
   - .mise.toml
@@ -32,43 +32,43 @@ rules:
   checksum: f89f4d5aecec116fb2889715594ed33940e4b3a70f414e6ad8b2405278ffb5e2
 - name: readme-commands
   sources:
-  - Sources/XcslotCLI/Commands/XcodebuildCommand.swift
-  - Sources/XcslotCLI/Commands/RunCommand.swift
-  - Sources/XcslotCLI/Commands/SlotRunOptions.swift
-  - Sources/XcslotCLI/Commands/SlotsListCommand.swift
-  - Sources/XcslotCLI/Commands/SlotsRemoveCommand.swift
-  - Sources/XcslotCLI/Commands/SlotsPruneCommand.swift
-  - Sources/XcslotCLI/Commands/StatusCommand.swift
-  - Sources/XcslotCLI/Commands/DoctorCommand.swift
-  - Sources/XcslotCLI/Commands/SkillCommand.swift
+  - Sources/SlotCLI/Commands/XcodebuildCommand.swift
+  - Sources/SlotCLI/Commands/RunCommand.swift
+  - Sources/SlotCLI/Commands/SlotRunOptions.swift
+  - Sources/SlotCLI/Commands/SlotsListCommand.swift
+  - Sources/SlotCLI/Commands/SlotsRemoveCommand.swift
+  - Sources/SlotCLI/Commands/SlotsPruneCommand.swift
+  - Sources/SlotCLI/Commands/StatusCommand.swift
+  - Sources/SlotCLI/Commands/DoctorCommand.swift
+  - Sources/SlotCLI/Commands/SkillCommand.swift
   doc: docs/reference.md
   message: The command surface changed; update the commands and options tables in
     docs/reference.md.
-  checksum: 46a88a4a700e295b14d231ad03a58ec4297266c00579a87d767aba982bb4cd2d
+  checksum: 55b4fb5e31b8c2ea481fcf6a6142c40bb9872a1fec012b2f4f25e6ab3bd70415
 - name: reference-errors
   sources:
-  - Sources/XcslotKit/Errors/ErrorCode.swift
+  - Sources/SlotKit/Errors/ErrorCode.swift
   doc: docs/reference.md
   message: An error code or its exit status changed; update the error table in docs/reference.md.
-  checksum: e16f98a54be3e9fcc933282b563afa319b9053bf4b1adbb0d86c269004614dc7
+  checksum: 2eaf551e11b8089f4d2e3db3d33c8537f8e5204322721ef0a7713ed74db6df4f
 - name: configuration-reference
   sources:
-  - Sources/XcslotKit/Config/UserConfig.swift
-  - Sources/XcslotKit/Config/ProjectConfig.swift
+  - Sources/SlotKit/Config/UserConfig.swift
+  - Sources/SlotKit/Config/ProjectConfig.swift
   doc: docs/configuration.md
   message: A config key, default or limit changed; update docs/configuration.md.
-  checksum: 2aea52a7127791fac2cab161612f141cbd86c3a3bbd2c73cef64bf0735f09a5a
+  checksum: 72659172abb708f57db5e6d00b2399aa72a87885bff756299586123a42a4b77b
 - name: how-it-works
   sources:
-  - Sources/XcslotKit/Slot/TreeMirror.swift
-  - Sources/XcslotKit/Slot/TreeWriteBack.swift
-  - Sources/XcslotKit/Slot/SlotAcquirer.swift
-  - Sources/XcslotKit/Xcodebuild/ArgumentRewriter.swift
-  - Sources/XcslotKit/Xcodebuild/ProductsHandOut.swift
+  - Sources/SlotKit/Slot/TreeMirror.swift
+  - Sources/SlotKit/Slot/TreeWriteBack.swift
+  - Sources/SlotKit/Slot/SlotAcquirer.swift
+  - Sources/SlotKit/Xcodebuild/ArgumentRewriter.swift
+  - Sources/SlotKit/Xcodebuild/ProductsHandOut.swift
   doc: docs/how-it-works.md
   message: The slot lifecycle changed; check docs/how-it-works.md still describes
     it.
-  checksum: afd3c971ba162cd1d53baa44e4c1f2add207a54a8a74e58b284376147824444f
+  checksum: 97297ef969ab305d56b4c6e93614b3d9b502f1f6203c12bd943e6708a7041b9f
 - name: installation-hook
   sources:
   - hooks/xcodebuild.sh
@@ -83,8 +83,8 @@ rules:
   - Sources/CacheLBKit/Store/StoragePolicy.swift
   - Sources/CacheLBKit/Store/EvictionPlanner.swift
   - Sources/CacheLBKit/Runner/CacheLBSettings.swift
-  - Sources/XcslotKit/Config/CacheStorageConfig.swift
+  - Sources/SlotKit/Config/CacheStorageConfig.swift
   doc: docs/xc-cache-lb.md
   message: The cache choice, its constants, the storage policy or a setting changed;
     update docs/xc-cache-lb.md.
-  checksum: 0982517b8f8f06fd92e276f2240c60701dea6cf65a31e9341cbdf582069b936e
+  checksum: 929ec689083cb4a0321319ee28cbfd630f5659bc1773a0159f037018ab9488b4

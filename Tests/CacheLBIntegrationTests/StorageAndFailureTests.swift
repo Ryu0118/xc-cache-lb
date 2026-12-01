@@ -1,8 +1,8 @@
 import CacheLBKit
 import FileManagerProtocol
 import Foundation
+import SlotKit
 import Testing
-import XcslotKit
 
 @Suite("Failures, running builds and the limit on what is kept")
 struct StorageAndFailureTests {

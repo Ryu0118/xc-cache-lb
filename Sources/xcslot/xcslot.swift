@@ -1,4 +1,4 @@
-import XcslotCLI
+import SlotCLI
 
 @main
 enum Xcslot {

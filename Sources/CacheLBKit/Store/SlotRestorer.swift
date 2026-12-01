@@ -1,5 +1,5 @@
 import FileManagerProtocol
-import XcslotKit
+import SlotKit
 
 /// Puts a candidate into a slot's directory, or empties the slot's build data for a cold start. Only the three
 /// pieces a build changes are replaced; the slot's lock and `.git` link stay where they are.

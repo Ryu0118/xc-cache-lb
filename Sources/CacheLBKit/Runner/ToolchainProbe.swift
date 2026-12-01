@@ -1,4 +1,4 @@
-import XcslotKit
+import SlotKit
 
 /// Names the toolchain a build would use: Xcode's build number and the variables that choose another one. Two builds
 /// under different toolchains share nothing, so this is part of the build key.

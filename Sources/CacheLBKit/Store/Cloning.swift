@@ -1,6 +1,6 @@
 import FileManagerProtocol
 import Foundation
-import XcslotKit
+import SlotKit
 
 /// Copies a file or a folder tree so that the copy costs next to nothing and the two never affect each other.
 package protocol Cloning: Sendable {

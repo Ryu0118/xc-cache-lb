@@ -1,5 +1,5 @@
 import FileManagerProtocol
-import XcslotKit
+import SlotKit
 
 /// The collaborators one build is made of, all built from the same dependencies and layout.
 struct ExecutionParts: Sendable {

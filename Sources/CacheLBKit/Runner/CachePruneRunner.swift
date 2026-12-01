@@ -1,4 +1,4 @@
-import XcslotKit
+import SlotKit
 
 /// Applies the storage policy now.
 package struct CachePruneRunner: Sendable {

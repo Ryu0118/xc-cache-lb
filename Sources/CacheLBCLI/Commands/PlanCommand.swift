@@ -1,6 +1,6 @@
 import ArgumentParser
 import CacheLBKit
-import XcslotCLI
+import SlotCLI
 
 /// Shows how a build would pick its cache.
 struct PlanCommand: CacheLBCommand {

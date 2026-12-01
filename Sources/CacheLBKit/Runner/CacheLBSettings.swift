@@ -1,5 +1,5 @@
 import FileManagerProtocol
-import XcslotKit
+import SlotKit
 
 /// What a run is configured with. Each value comes from, in this order: its `XC_CACHE_LB_*` environment variable, the
 /// repository's `.xcslot.json` (what is kept only), xc-cache-lb's user `config.json`, and then a default. The storage

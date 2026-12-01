@@ -1,5 +1,5 @@
 import ArgumentParser
-import XcslotCLI
+import SlotCLI
 
 /// A command that runs against an injected context and returns the exit status it ends with.
 protocol CacheLBCommand: AsyncParsableCommand {

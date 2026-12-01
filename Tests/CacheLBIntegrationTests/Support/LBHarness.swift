@@ -3,11 +3,11 @@
 import FileManagerProtocol
 import Foundation
 import ProcessRunning
+@testable import SlotCLI
+@testable import SlotKit
+import SlotTestSupport
 import Synchronization
 import Testing
-@testable import XcslotCLI
-@testable import XcslotKit
-import XcslotTestSupport
 
 /// What one in-process run of xc-cache-lb printed and returned.
 struct LBResult {

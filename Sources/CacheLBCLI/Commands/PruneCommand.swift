@@ -1,6 +1,6 @@
 import ArgumentParser
 import CacheLBKit
-import XcslotCLI
+import SlotCLI
 
 /// Applies the storage policy now.
 struct PruneCommand: CacheLBCommand {

@@ -1,5 +1,5 @@
 import FileManagerProtocol
-import XcslotKit
+import SlotKit
 
 /// Takes a slot for a build: whichever free slot and candidate saved at its path leave the least to do. When no slot
 /// is free it waits; it never waits for a particular slot, because every slot can start any build.

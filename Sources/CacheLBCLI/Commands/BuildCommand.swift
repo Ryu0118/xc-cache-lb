@@ -1,6 +1,6 @@
 import ArgumentParser
 import CacheLBKit
-import XcslotCLI
+import SlotCLI
 
 /// Runs xcodebuild with the cache that suits the build.
 struct BuildCommand: CacheLBCommand {

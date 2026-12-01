@@ -3,7 +3,7 @@
 import PackageDescription
 
 let package = Package(
-    name: "xcslot",
+    name: "xc-cache-lb",
     platforms: [
         .macOS(.v15),
     ],
@@ -20,7 +20,7 @@ let package = Package(
     targets: [
         .executableTarget(
             name: "xcslot",
-            dependencies: ["XcslotCLI"],
+            dependencies: ["SlotCLI"],
         ),
         .executableTarget(
             name: "xc-cache-lb",
@@ -30,8 +30,8 @@ let package = Package(
             name: "CacheLBCLI",
             dependencies: [
                 "CacheLBKit",
-                "XcslotCLI",
-                "XcslotKit",
+                "SlotCLI",
+                "SlotKit",
                 .product(name: "ArgumentParser", package: "swift-argument-parser"),
                 .product(name: "FileManagerProtocol", package: "FileManagerProtocol"),
                 .product(name: "ProcessRunning", package: "ProcessRunning"),
@@ -40,14 +40,14 @@ let package = Package(
         .target(
             name: "CacheLBKit",
             dependencies: [
-                "XcslotKit",
+                "SlotKit",
                 .product(name: "FileManagerProtocol", package: "FileManagerProtocol"),
             ],
         ),
         .target(
-            name: "XcslotCLI",
+            name: "SlotCLI",
             dependencies: [
-                "XcslotKit",
+                "SlotKit",
                 .product(name: "ArgumentParser", package: "swift-argument-parser"),
                 .product(name: "FileManagerProtocol", package: "FileManagerProtocol"),
                 .product(name: "ProcessRunning", package: "ProcessRunning"),
@@ -57,7 +57,7 @@ let package = Package(
             ],
         ),
         .target(
-            name: "XcslotKit",
+            name: "SlotKit",
             dependencies: [
                 .product(name: "FileManagerProtocol", package: "FileManagerProtocol"),
                 .product(name: "ProcessRunning", package: "ProcessRunning"),
@@ -65,53 +65,53 @@ let package = Package(
             ],
         ),
         .target(
-            name: "XcslotTestSupport",
+            name: "SlotTestSupport",
             dependencies: [
-                "XcslotKit",
+                "SlotKit",
                 .product(name: "ProcessRunning", package: "ProcessRunning"),
             ],
-            path: "Tests/XcslotTestSupport",
+            path: "Tests/SlotTestSupport",
         ),
         .testTarget(
             name: "CacheLBKitTests",
-            dependencies: ["CacheLBKit", "XcslotKit", "XcslotTestSupport"],
+            dependencies: ["CacheLBKit", "SlotKit", "SlotTestSupport"],
         ),
         .testTarget(
             name: "CacheLBIntegrationTests",
             dependencies: [
                 "CacheLBCLI",
                 "CacheLBKit",
-                "XcslotCLI",
-                "XcslotKit",
-                "XcslotTestSupport",
+                "SlotCLI",
+                "SlotKit",
+                "SlotTestSupport",
                 .product(name: "ProcessRunning", package: "ProcessRunning"),
             ],
         ),
         .testTarget(
-            name: "XcslotKitTests",
-            dependencies: ["XcslotKit", "XcslotTestSupport"],
+            name: "SlotKitTests",
+            dependencies: ["SlotKit", "SlotTestSupport"],
         ),
         .testTarget(
-            name: "XcslotKitIntegrationTests",
+            name: "SlotKitIntegrationTests",
             dependencies: [
-                "XcslotKit",
-                "XcslotTestSupport",
+                "SlotKit",
+                "SlotTestSupport",
                 .product(name: "ProcessRunning", package: "ProcessRunning"),
                 .product(name: "Subprocess", package: "swift-subprocess"),
             ],
         ),
         .testTarget(
-            name: "XcslotCLIIntegrationTests",
+            name: "SlotCLIIntegrationTests",
             dependencies: [
-                "XcslotCLI",
-                "XcslotKit",
-                "XcslotTestSupport",
+                "SlotCLI",
+                "SlotKit",
+                "SlotTestSupport",
                 .product(name: "ProcessRunning", package: "ProcessRunning"),
             ],
         ),
         .testTarget(
-            name: "XcslotCLITests",
-            dependencies: ["XcslotCLI", "XcslotKit", "XcslotTestSupport"],
+            name: "SlotCLITests",
+            dependencies: ["SlotCLI", "SlotKit", "SlotTestSupport"],
         ),
     ],
 )

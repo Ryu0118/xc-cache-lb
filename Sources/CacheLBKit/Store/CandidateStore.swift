@@ -1,6 +1,6 @@
 import FileManagerProtocol
 import Foundation
-import XcslotKit
+import SlotKit
 
 /// The saved candidates of one repository. A candidate is published whole or not at all: it is built in a hidden
 /// folder and renamed into place, so a reader or a crash never sees half of one.

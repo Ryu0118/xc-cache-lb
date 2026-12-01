@@ -1,6 +1,6 @@
 import FileManagerProtocol
 import Foundation
-import XcslotKit
+import SlotKit
 
 /// What a sweep removed.
 package struct CacheSweepResult: Equatable, Sendable {

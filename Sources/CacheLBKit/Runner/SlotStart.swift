@@ -1,4 +1,4 @@
-import XcslotKit
+import SlotKit
 
 /// Puts a slot into the state its chosen candidate describes, before the build touches anything.
 struct SlotStart {

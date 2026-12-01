@@ -29,23 +29,23 @@ the exception is recorded there.
 
 ```text
 Sources/xcslot/       @main composition root only
-Sources/XcslotCLI/    ArgumentParser commands, presenters, and the live context that wires everything together
-Sources/XcslotKit/    Runners, capability protocols with their live adapters, and every rule of the product
+Sources/SlotCLI/    ArgumentParser commands, presenters, and the live context that wires everything together
+Sources/SlotKit/    Runners, capability protocols with their live adapters, and every rule of the product
 ```
 
 - `Sources/xcslot/` contains `@main` and nothing else: it hands control to the CLI target. No `ParsableCommand`s here.
-- `Sources/XcslotCLI/` (library) holds the ArgumentParser commands, the output presenters, the standard streams, and
+- `Sources/SlotCLI/` (library) holds the ArgumentParser commands, the output presenters, the standard streams, and
   the live `CLIContext`, the one place that reads `ProcessInfo` and wires the Kit's live adapters together. It has its
-  own `XcslotCLITests` target.
+  own `SlotCLITests` target.
   CLI commands may translate parsed arguments into Kit requests, call one injected Runner, and present its result;
   they must not implement or sequence use-case logic.
-- `Sources/XcslotKit/` holds all use-case logic and workflow sequencing in Runners, the capability protocols they
+- `Sources/SlotKit/` holds all use-case logic and workflow sequencing in Runners, the capability protocols they
   depend on, and the live adapters of those protocols (`Git`, `SubprocessToolRunner`, `SubprocessChildRunner`,
   `SysctlProcessTable`, `SystemClock`), built on ProcessRunning and FileManagerProtocol. It never parses `argv`, calls
   `exit`, prints, or reads `ProcessInfo` / `FileManager.default` inside methods.
-- Dependencies point one way: `xcslot -> XcslotCLI -> XcslotKit`. The Kit never imports ArgumentParser.
-- `Sources/xc-cache-lb/ -> CacheLBCLI -> CacheLBKit -> XcslotKit` follows the same rules for the second executable.
-  `CacheLBKit` builds on XcslotKit's `package` pieces (the slot session, locks, the mirror) instead of copying them.
+- Dependencies point one way: `xcslot -> SlotCLI -> SlotKit`. The Kit never imports ArgumentParser.
+- `Sources/xc-cache-lb/ -> CacheLBCLI -> CacheLBKit -> SlotKit` follows the same rules for the second executable.
+  `CacheLBKit` builds on SlotKit's `package` pieces (the slot session, locks, the mirror) instead of copying them.
 - Add a lower-level module (for example a `Core`) only when something other than the Kit needs its types.
 
 ## Commands are thin; Runners own the use case
@@ -97,5 +97,5 @@ Sources/XcslotKit/    Runners, capability protocols with their live adapters, an
   temporary directory.
 - Anything that needs a real external tool is an integration or contract test in its own clearly named target or
   package, never mixed into a unit target: real git, real files and real child processes in
-  `XcslotKitIntegrationTests` and `XcslotCLIIntegrationTests` (these run with `swift test`, they are fast and need
+  `SlotKitIntegrationTests` and `SlotCLIIntegrationTests` (these run with `swift test`, they are fast and need
   nothing but git), real `xcodebuild` only in `E2ETestsPackage` (run by `mise run e2e`).

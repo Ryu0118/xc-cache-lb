@@ -1,6 +1,6 @@
 import Foundation
+import SlotKit
 import Synchronization
-import XcslotKit
 
 /// Passes the wrapped command's output through unchanged and reads it for what the build teaches about the project.
 package final class BuildTee: OutputWriting {

@@ -2,8 +2,8 @@ import CacheLBKit
 import FileManagerProtocol
 import Foundation
 import ProcessRunning
-import XcslotCLI
-import XcslotKit
+import SlotCLI
+import SlotKit
 
 /// Everything a command takes from the outside world. The live value is the only place xc-cache-lb reads
 /// `ProcessInfo`; tests pass their own.

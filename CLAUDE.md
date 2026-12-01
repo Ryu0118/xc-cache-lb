@@ -2,7 +2,7 @@
 
 `xcslot` is a prefix for build commands: `xcslot xcodebuild …` mirrors the caller's git worktree into a slot at a
 fixed path and runs the command there, so Xcode's build data stays warm across worktrees. Its users are mostly coding
-agents. [README.md](README.md) is the product description and [docs/](docs) the reference; this file is what you need
+agents. [README.md](README.md) is the product description (`xc-cache-lb`; `xcslot` is in [docs/xcslot.md](docs/xcslot.md)) and [docs/](docs) the reference; this file is what you need
 to change the code. `AGENTS.md` is a symlink to this file. Update `CLAUDE.md`, never the symlink.
 
 It is a Swift package (Swift 6.2, macOS 15+) built on `swift-argument-parser`, `Ryu0118/ProcessRunning`
@@ -28,22 +28,22 @@ It is a Swift package (Swift 6.2, macOS 15+) built on `swift-argument-parser`, `
 
 ```text
 Sources/xcslot/       @main composition root only
-Sources/XcslotCLI/    ArgumentParser commands, output presenters, the live CLIContext, the embedded agent skill
-Sources/XcslotKit/    Runners (one per use case), capability protocols with their live adapters, and every rule
+Sources/SlotCLI/    ArgumentParser commands, output presenters, the live CLIContext, the embedded agent skill
+Sources/SlotKit/    Runners (one per use case), capability protocols with their live adapters, and every rule
 Sources/xc-cache-lb/  @main of the second executable, xc-cache-lb (see "xc-cache-lb" below)
 Sources/CacheLBCLI/   xc-cache-lb's commands and live context
 Sources/CacheLBKit/   xc-cache-lb's rules: build key, input manifest, impact estimate, candidate selection and store
-Tests/XcslotKitTests/              fakes, no real processes
-Tests/XcslotKitIntegrationTests/   real git, real files, real child processes
-Tests/XcslotCLITests/              commands against a fake context
-Tests/XcslotCLIIntegrationTests/   the whole CLI in-process against real git and real processes
+Tests/SlotKitTests/              fakes, no real processes
+Tests/SlotKitIntegrationTests/   real git, real files, real child processes
+Tests/SlotCLITests/              commands against a fake context
+Tests/SlotCLIIntegrationTests/   the whole CLI in-process against real git and real processes
 Tests/CacheLBKitTests/            xc-cache-lb's rules against fakes
 Tests/CacheLBIntegrationTests/    xc-cache-lb against real git, real clones and real child processes
-Tests/XcslotTestSupport/           fakes and the real-git scratch helpers the test targets share
+Tests/SlotTestSupport/           fakes and the real-git scratch helpers the test targets share
 E2ETestsPackage/                   the built binary against real xcodebuild (separate package)
 ```
 
-Dependencies point one way: `xcslot -> XcslotCLI -> XcslotKit`. Inside the Kit: `Errors/`, `Config/`, `Layout/`,
+Dependencies point one way: `xcslot -> SlotCLI -> SlotKit`. Inside the Kit: `Errors/`, `Config/`, `Layout/`,
 `Slot/` (lock, state, sync, prepare, housekeeping), `Xcodebuild/` (argument rewrite, output mapping, hand-out),
 `Capabilities/` (the protocols and live adapters), `Runners/`, `Output/`.
 
@@ -91,14 +91,14 @@ reply list every inconsistency you found between the documentation and the code.
 - **AST lint thresholds** follow cq (50-line types, nesting depth 4), not x8 (30 and 3): the slot workflow is one
   Runner and a Runner that long must still be a single type.
 - **`SKILL.md`** is the single source (`skills/xcslot/SKILL.md`). The CLI embeds it with `.embedInCode`, through a
-  symlink in `Sources/XcslotCLI/Resources`, so a Homebrew single-binary install needs no resource bundle.
+  symlink in `Sources/SlotCLI/Resources`, so a Homebrew single-binary install needs no resource bundle.
 - **Output tables in `docs/reference.md`** are generated from `OutputDocumentation`, and a test fails when that
   description and the Codable report types disagree or the file is stale.
 
 ## xc-cache-lb
 
 `xc-cache-lb` is a second executable in this package (`Sources/xc-cache-lb` -> `CacheLBCLI` -> `CacheLBKit` ->
-`XcslotKit`). It reuses the slot session (sync, prepare, argument rewriting, output mapping, hand-out) and replaces how
+`SlotKit`). It reuses the slot session (sync, prepare, argument rewriting, output mapping, hand-out) and replaces how
 a slot's build data is chosen. [docs/xc-cache-lb.md](docs/xc-cache-lb.md) is the reference; these are the invariants.
 
 - **A candidate is immutable and belongs to a slot path.** Xcode keys build records by absolute path, so a candidate

@@ -1,4 +1,4 @@
-import XcslotKit
+import SlotKit
 
 /// Removes the candidates a policy says to, never one a running build holds, and one pruner at a time per repository.
 package struct CandidatePruner: Sendable {

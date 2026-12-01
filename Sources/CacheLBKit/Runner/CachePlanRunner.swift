@@ -1,4 +1,4 @@
-import XcslotKit
+import SlotKit
 
 /// Explains how a build started now would choose its cache, without taking a slot or changing anything.
 package struct CachePlanRunner: Sendable {

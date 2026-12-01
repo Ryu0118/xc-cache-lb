@@ -1,5 +1,5 @@
 import Foundation
-import XcslotKit
+import SlotKit
 
 /// One build's whole life in a slot: take it, start it from a candidate, run it, save what it made.
 struct BuildExecution {

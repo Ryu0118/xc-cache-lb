@@ -1,4 +1,4 @@
-import XcslotKit
+import SlotKit
 
 /// A build as its arguments describe it.
 package struct ParsedBuild: Equatable, Sendable {

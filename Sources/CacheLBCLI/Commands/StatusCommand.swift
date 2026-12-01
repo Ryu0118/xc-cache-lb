@@ -1,6 +1,6 @@
 import ArgumentParser
 import CacheLBKit
-import XcslotCLI
+import SlotCLI
 
 /// Shows the repository's slots and saved candidates.
 struct StatusCommand: CacheLBCommand {

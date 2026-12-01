@@ -1,6 +1,6 @@
 import FileManagerProtocol
 import Foundation
-import XcslotKit
+import SlotKit
 
 /// Writes a file so that a reader sees the old content or the new, never half of it.
 struct AtomicFile {

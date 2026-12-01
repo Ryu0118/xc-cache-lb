@@ -19,7 +19,7 @@ jobs:
       - uses: jdx/mise-action@v3
       - name: the tag matches XcslotVersion.current
         run: |
-          version=$(sed -n 's/.*static let current = "\(.*\)"/\1/p' Sources/XcslotKit/XcslotVersion.swift)
+          version=$(sed -n 's/.*static let current = "\(.*\)"/\1/p' Sources/SlotKit/XcslotVersion.swift)
           test "v$version" = "$GITHUB_REF_NAME"
       - run: swift test
       - name: real xcodebuild on a generated Swift package

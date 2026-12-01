@@ -1,6 +1,6 @@
 import FileManagerProtocol
 import Foundation
-import XcslotKit
+import SlotKit
 
 /// Everything a build is decided by before any slot is taken: where it runs, what it builds and what it is made of.
 package struct PreparedBuild: Sendable {

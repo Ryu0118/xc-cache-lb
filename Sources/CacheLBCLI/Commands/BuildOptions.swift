@@ -1,5 +1,5 @@
 import ArgumentParser
-import XcslotKit
+import SlotKit
 
 /// The options `xcodebuild` and `plan` share, and the request they turn into.
 struct BuildOptions: ParsableArguments {

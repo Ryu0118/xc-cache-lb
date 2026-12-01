@@ -90,7 +90,7 @@ rules:
         - kinds: [func]
           name_pattern: "^(buildBlock|buildExpression|buildOptional|buildEither|buildArray|appendLiteral|appendInterpolation)$"
     include:
-      - "Sources/XcslotKit/**"
-      - "Sources/XcslotCLI/**"
+      - "Sources/SlotKit/**"
+      - "Sources/SlotCLI/**"
     exclude:
       - "**/*Generated.swift"

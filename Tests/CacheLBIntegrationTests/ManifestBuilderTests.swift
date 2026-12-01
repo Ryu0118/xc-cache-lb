@@ -1,8 +1,8 @@
 import CacheLBKit
 import Foundation
+import SlotKit
+import SlotTestSupport
 import Testing
-import XcslotKit
-import XcslotTestSupport
 
 @Suite("Describing a worktree's inputs with real git, including what git ignores and links that point at folders")
 struct ManifestBuilderTests {

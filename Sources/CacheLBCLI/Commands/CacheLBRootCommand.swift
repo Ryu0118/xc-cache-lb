@@ -1,7 +1,7 @@
 import ArgumentParser
 import CacheLBKit
-import XcslotCLI
-import XcslotKit
+import SlotCLI
+import SlotKit
 
 /// The root of the command tree. Run without a subcommand it prints the help and reports a usage error.
 struct CacheLBRootCommand: CacheLBCommand {

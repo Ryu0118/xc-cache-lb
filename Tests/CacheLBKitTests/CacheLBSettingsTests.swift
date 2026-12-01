@@ -1,7 +1,7 @@
 @testable import CacheLBKit
 import Foundation
+import SlotKit
 import Testing
-import XcslotKit
 
 @Suite("Where each setting comes from: environment, project, user config, default")
 struct CacheLBSettingsTests {

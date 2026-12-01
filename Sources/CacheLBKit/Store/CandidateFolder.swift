@@ -1,4 +1,4 @@
-import XcslotKit
+import SlotKit
 
 /// Where one candidate's files are. Its three pieces are exactly what a slot's directory holds besides the lock.
 package struct CandidateFolder: Equatable, Sendable {

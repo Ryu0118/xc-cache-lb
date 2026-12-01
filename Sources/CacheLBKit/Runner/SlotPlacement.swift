@@ -1,4 +1,4 @@
-import XcslotKit
+import SlotKit
 
 /// A slot taken for a build, and what it starts from.
 package struct SlotPlacement: Sendable {

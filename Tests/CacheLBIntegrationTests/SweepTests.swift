@@ -1,6 +1,6 @@
 import Foundation
+import SlotKit
 import Testing
-import XcslotKit
 
 @Suite("Removing build data nobody will use again")
 struct SweepTests {

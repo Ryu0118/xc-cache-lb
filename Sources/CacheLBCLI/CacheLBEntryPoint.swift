@@ -1,7 +1,7 @@
 import ArgumentParser
 import Foundation
-import XcslotCLI
-import XcslotKit
+import SlotCLI
+import SlotKit
 
 /// Starts xc-cache-lb: parses the command line, runs the command against a context, and returns the exit status.
 package enum CacheLBEntryPoint {
