@@ -1,24 +1,42 @@
-<p align="center">
-  <img src=".github/assets/header.png" alt="Two terminals on a Mac building the same new worktree: plain xcodebuild compiles 1,510 Swift files in 85 s, xcslot xcodebuild compiles none in 3.9 s" width="100%" />
-</p>
+<h1 align="center">xc-cache-lb</h1>
 
-<h1 align="center">xcslot</h1>
-
-<p align="center">Warm Xcode build slots for parallel coding agents.</p>
+<p align="center">Cache-aware Xcode builds: every build starts from the saved cache that leaves it the least to compile.</p>
 
 <p align="center">
-  <a href="#install">
-    <img src=".github/assets/chips/homebrew.svg" alt="Install with Homebrew" />
-  </a>
-  <a href="https://github.com/ertembiyik/xcslot/releases/latest">
-    <img src=".github/assets/chips/macos.svg" alt="macOS on Apple silicon and Intel" />
-  </a>
-  <a href="https://github.com/ertembiyik/xcslot/actions/workflows/ci.yml">
-    <img src="https://github.com/ertembiyik/xcslot/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI status" />
+  <a href="https://github.com/Ryu0118/xc-cache-lb/actions/workflows/test.yml">
+    <img src="https://github.com/Ryu0118/xc-cache-lb/actions/workflows/test.yml/badge.svg?branch=xc-cache-lb" alt="Tests" />
   </a>
   <a href="LICENSE">
     <img src=".github/assets/chips/license.svg" alt="MIT License" />
   </a>
+</p>
+
+`xc-cache-lb` runs `xcodebuild` in one of a few slots, like `xcslot`, but a slot's build data is not tied to the
+worktree that used it last. Every successful build is saved as an immutable **candidate**. The next build is placed
+by the estimated amount of work each (free slot, saved candidate) pair leaves, from the build key, the files that
+differ (uncommitted and untracked ones included) and what they impact, so seven worktrees on three slots build three
+at a time without queueing behind one cache.
+
+```sh
+xc-cache-lb xcodebuild -scheme App -destination 'generic/platform=iOS Simulator' build
+xc-cache-lb plan -scheme App build   # how this build would pick its cache; nothing is changed
+xc-cache-lb status                   # slots, candidates, what pruning would remove
+xc-cache-lb prune --dry-run          # apply the storage policy
+```
+
+This repository is a fork of [ertembiyik/xcslot](https://github.com/ertembiyik/xcslot), rewritten in Swift, and it is
+not released yet: build it with `swift build -c release`, which produces `.build/release/xc-cache-lb` and
+`.build/release/xcslot`. The pick, the constraints it keeps, the storage limits (per repository and per user, in
+config files) and what was measured on a 26,000-file project are in [docs/xc-cache-lb.md](docs/xc-cache-lb.md).
+
+## xcslot
+
+The first executable, and the base of `xc-cache-lb`: it keeps the slot's data tied to the worktree that last built
+there. The sections below describe it. The installation lines name the upstream project's releases, tap and plugin,
+which this fork does not publish.
+
+<p align="center">
+  <img src=".github/assets/header.png" alt="Two terminals on a Mac building the same new worktree: plain xcodebuild compiles 1,510 Swift files in 85 s, xcslot xcodebuild compiles none in 3.9 s" width="100%" />
 </p>
 
 Every agent gets its own git worktree, and every fresh worktree builds from scratch: Xcode reuses build data
@@ -38,9 +56,9 @@ projects and workspaces, Tuist (generated inside the slot), Swift packages and a
 `.xcslot.json`. On [IceCubesApp](https://github.com/Dimillian/IceCubesApp), a fresh worktree's
 first build drops from 85 s to 3.9 s; [benchmarks](docs/benchmarks.md) has the method and more numbers.
 
-## Install
+### Install
 
-### The CLI
+#### The CLI
 
 ```sh
 brew install ertembiyik/tap/xcslot
@@ -49,7 +67,7 @@ brew install ertembiyik/tap/xcslot
 macOS, Apple silicon and Intel. To build it yourself, with Xcode 26 or later: `swift build -c release`, and the binary
 is `.build/release/xcslot`.
 
-### Your agent
+#### Your agent
 
 Then connect your agent so it builds through xcslot. In Claude Code (2.1.275 or later), the plugin adds the skill
 and a hook that sends every `xcodebuild` through xcslot:
@@ -64,7 +82,7 @@ Codex, Cursor and other agents get the skill:
 npx skills add ertembiyik/xcslot -g
 ```
 
-### Or let your agent do both
+#### Or let your agent do both
 
 Paste this into it, in your repository:
 
@@ -75,7 +93,7 @@ Set up xcslot for this repository following https://raw.githubusercontent.com/er
 [Installation](docs/installation.md) has the rest: older Claude Code, what the plugin's hook does, apps that create
 worktrees, CI.
 
-## Quick start
+### Quick start
 
 In a worktree, run your usual build with `xcslot` in front. A new slot's first build is a cold one:
 
@@ -99,7 +117,7 @@ xcslot: slot 1: xcodebuild exited 0 after 3.7s; products: ~/Library/Developer/xc
 | `xcslot xcodebuild --products-to out -scheme App build` | Keeps the built app, with debug symbols                |
 | `xcslot status`                                         | Who holds which slot right now                         |
 
-## For coding agents
+### For coding agents
 
 xcslot is built to be driven by an agent: it never prompts, it says who it is waiting for, and its own
 failures are one JSON object with a code, a hint and a safe next command. The skill from
@@ -115,7 +133,7 @@ repository shares its slots, and deleting one needs no cleanup.
 Give each agent its own simulator as well; [Simlock](https://github.com/callstackincubator/simlock) leases
 them, and `-destination id=<udid>` passes straight through.
 
-## How it works
+### How it works
 
 - **A slot is a folder that never moves**, with a checkout of your repository and its own DerivedData.
 - **Your worktree is mirrored into it.** Only files whose content differs are rewritten, so everything else
@@ -130,7 +148,7 @@ them, and `-destination id=<udid>` passes straight through.
 
 More in [How it works](docs/how-it-works.md), and per project type in [Configuration](docs/configuration.md).
 
-## What it does not do
+### What it does not do
 
 - A new slot's first build is a cold build. Three slots mean up to three cold builds per repository.
 - A slot is warm for the tree it built last. A worktree far from that tree rebuilds what differs, as a
@@ -141,7 +159,7 @@ More in [How it works](docs/how-it-works.md), and per project type in [Configura
 
 ## Documentation
 
-[How it works](docs/how-it-works.md) · [Reference](docs/reference.md) ·
+[xc-cache-lb](docs/xc-cache-lb.md) · [How it works](docs/how-it-works.md) · [Reference](docs/reference.md) ·
 [Configuration](docs/configuration.md) · [Benchmarks](docs/benchmarks.md) · [Contributing](AGENTS.md)
 
 ## License
