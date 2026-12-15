@@ -33,7 +33,7 @@ In the repository root, all keys optional:
 - **`cacheStorage`** is read by `xc-cache-lb` only (xcslot accepts and ignores it). It says how much of this
   repository's build data `xc-cache-lb` keeps, because that differs by orders of magnitude between projects. Every key
   is optional: `maxCandidates` (1-1000, default 12), `maxPerSlot` (1-1000, default 4), `maxAgeDays` (1-3650, default
-  14) and `minFreeGB` (0-100000, default 10).
+  14) and `minFreeGB` (0-100000, default the larger of 50 and a tenth of the volume; 0 turns the floor off).
 
   ```json
   { "cacheStorage": { "maxCandidates": 6, "maxPerSlot": 2, "minFreeGB": 60 } }

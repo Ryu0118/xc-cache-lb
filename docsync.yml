@@ -87,4 +87,4 @@ rules:
   doc: docs/xc-cache-lb.md
   message: The cache choice, its constants, the storage policy or a setting changed;
     update docs/xc-cache-lb.md.
-  checksum: 929ec689083cb4a0321319ee28cbfd630f5659bc1773a0159f037018ab9488b4
+  checksum: 53a7d298d05b9fe4aedda91d83dd903375bc3b826be39e9fc66271eae7fd3efb

@@ -120,13 +120,18 @@ was under a load average of 30 to 170 from other work. One slot; B is `HEAD~10` 
 
 Per repository, candidates are limited by count (`XC_CACHE_LB_MAX_CANDIDATES`, `XC_CACHE_LB_MAX_PER_SLOT`), by age
 without being picked (`XC_CACHE_LB_MAX_AGE_DAYS`) and by a free-space floor (`XC_CACHE_LB_MIN_FREE_GB`). Pruning runs
-after every saved build and with `xc-cache-lb prune`. It removes the least valuable first, where value is hits and the
+before every build, after every saved build and with `xc-cache-lb prune`: builds of other worktrees can fill the
+volume while one runs, so the next one makes room before it writes. It removes the least valuable first, where value is hits and the
 work they saved, halved every 3 days unused and divided by four for each newer candidate of the same worktree at the
 same slot, so one worktree iterating cannot push the others out. Folders left by a publish that crashed are removed
 after an hour. The newest candidate of each build key is kept while the limits allow, and
 the limits always win. A candidate a running build holds (a lease owned by a pid and its start time) is never removed:
 leases are taken and candidates removed under one per-repository lock, so a candidate is either seen as held or gone.
-Below the free-space floor one candidate is removed per run, since what a clone frees cannot be known in advance.
+Candidates are clones that share blocks, so no byte count can be given to one of them; the free-space floor is what
+bounds the bytes. Below it, the least valuable candidate is removed and deleted, free space is measured again, and this
+repeats until the volume is above the floor or only held candidates are left. What a clone frees cannot be known in
+advance, so `prune --dry-run` and `status` name only the first one. The default floor is the larger of 50 GB and a
+tenth of the volume, because one saved cache of a large app is tens of gigabytes.
 
 ## Sweeping what nobody uses
 
@@ -153,7 +158,7 @@ A file with an unknown key or a value out of range is rejected with `state_inval
 
 ```json
 { "slots": 3, "waitSeconds": 3600, "root": "/Volumes/Fast/xc-cache-lb",
-  "cacheStorage": { "maxCandidates": 12, "maxPerSlot": 4, "maxAgeDays": 14, "minFreeGB": 10 } }
+  "cacheStorage": { "maxCandidates": 12, "maxPerSlot": 4, "maxAgeDays": 14, "minFreeGB": 100 } }
 ```
 
 `.xcslot.json` in the repository: `{ "cacheStorage": { "maxCandidates": 6, "minFreeGB": 60 } }`.
@@ -166,7 +171,7 @@ A file with an unknown key or a value out of range is rejected with `state_inval
 | `cacheStorage.maxCandidates`       | `XC_CACHE_LB_MAX_CANDIDATES` | 12                                | Candidates kept per repository.                           |
 | `cacheStorage.maxPerSlot`          | `XC_CACHE_LB_MAX_PER_SLOT`   | 4                                 | Candidates kept at one slot's path.                       |
 | `cacheStorage.maxAgeDays`          | `XC_CACHE_LB_MAX_AGE_DAYS`   | 14                                | Days a candidate is kept without being picked.            |
-| `cacheStorage.minFreeGB`           | `XC_CACHE_LB_MIN_FREE_GB`    | 10                                | Free space the volume keeps.                              |
+| `cacheStorage.minFreeGB`           | `XC_CACHE_LB_MIN_FREE_GB`    | 50 or 10% of the volume, larger   | Free space the volume keeps; 0 turns the floor off.       |
 
 `xc-cache-lb` keeps its own root and does not read or write `xcslot`'s slots. Per-repository `.xcslot.json`
 (`prepare` steps, `includeIgnored`) is honoured as for `xcslot`.
