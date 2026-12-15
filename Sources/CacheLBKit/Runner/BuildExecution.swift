@@ -17,6 +17,12 @@ struct BuildExecution {
         try dependencies.fileManager.createDirectory(atPath: parts.settings.root, withIntermediateDirectories: true)
         _ = await CacheSweeper(dependencies: dependencies, settings: parts.settings, cloner: parts.cloner).sweep()
         try dependencies.fileManager.createDirectory(atPath: layout.repository.directory, withIntermediateDirectories: true)
+        // Builds of other worktrees may have filled the volume since the last one finished; make room before this one
+        // writes its own build data.
+        let evictions = parts.pruner.prune()
+        if !evictions.isEmpty {
+            dependencies.reporter.note("removed \(evictions.count) candidates before the build: \(evictions.map { "\($0.id) (\($0.reason.rawValue))" }.joined(separator: ", "))")
+        }
         let label = "\(request.command.prefix(6).joined(separator: " ").prefix(80)) (\(build.repository.worktree))"
         let wait = WaitPolicy(
             milliseconds: Double(waitSeconds) * 1000,
