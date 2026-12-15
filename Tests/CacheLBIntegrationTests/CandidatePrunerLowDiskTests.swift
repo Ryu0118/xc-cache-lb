@@ -128,14 +128,14 @@ struct CandidatePrunerLowDiskTests {
     func newestOfAKeyIsKeptUntilNothingElseIsLeft() async throws {
         let repo = try await harness.makeRepo()
         let older = try #require(try await harness.saveCandidates(1, in: repo).first)
-        let beforeRelease = Set(try harness.candidateIDs())
+        let beforeRelease = try Set(harness.candidateIDs())
         #expect(await harness.build(in: repo, ["-configuration", "Release"]).code == 0)
-        let release = try #require(Set(try harness.candidateIDs()).subtracting(beforeRelease).first)
+        let release = try #require(try Set(harness.candidateIDs()).subtracting(beforeRelease).first)
         let other = try await harness.scratch.addWorktree(repo, "b")
         try harness.scratch.write(other, ["Sources/Lib/F2.swift": "let f2 = 20\n"])
-        let beforeNewer = Set(try harness.candidateIDs())
+        let beforeNewer = try Set(harness.candidateIDs())
         #expect(await harness.build(in: other, ["-configuration", "Config0"]).code == 0)
-        let newer = try #require(Set(try harness.candidateIDs()).subtracting(beforeNewer).first)
+        let newer = try #require(try Set(harness.candidateIDs()).subtracting(beforeNewer).first)
         let now = Date().timeIntervalSince1970 * 1000
         // `older` is the older Config0 candidate but used lately and often; `newer` is the newest of its key and idle, so it is the least valuable.
         try harness.setUsage(older, createdAt: now - 3 * Self.day, lastPickedAt: now, hits: 50)
@@ -184,7 +184,9 @@ struct CandidatePrunerLowDiskTests {
         let baseGiB: Int64
         let floorGiB: Int64
         let removed: Int
-        var testDescription: String { "free \(baseGiB) GiB, floor \(floorGiB) GiB, 10 GiB per candidate -> \(removed) removed" }
+        var testDescription: String {
+            "free \(baseGiB) GiB, floor \(floorGiB) GiB, 10 GiB per candidate -> \(removed) removed"
+        }
     }
 
     struct DefaultFloorScenario: CustomTestStringConvertible, Sendable {
