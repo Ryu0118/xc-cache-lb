@@ -43,24 +43,53 @@ package struct CandidatePruner: Sendable {
         guard lock.tryLock(layout.pruneLock, label: "prune") else {
             return []
         }
-        let evictions = plan()
+        let records = store.all().map(\.record)
+        let planner = EvictionPlanner(policy: policy, now: clock.now())
+        let evictions = planner.plan(records, leased: leased(records))
         for eviction in evictions {
             store.remove(eviction.id)
         }
         store.removeAbandoned(now: clock.now())
-        // Deleting is slow and needs no lock: what was moved to the trash is out of reach of every build.
-        lock.unlock(layout.pruneLock)
         store.emptyTrash()
+        let freed = freeSpace(planner: planner)
+        lock.unlock(layout.pruneLock)
+        return evictions + freed
+    }
+
+    /// Below the free-space floor, removes the least valuable candidate and deletes it before measuring again, until
+    /// the volume is above the floor or nothing removable is left. A removal only moves a folder to the trash, so the
+    /// trash is emptied each time: otherwise the space never comes back and every candidate would go.
+    private func freeSpace(planner: EvictionPlanner) -> [Eviction] {
+        var evictions: [Eviction] = []
+        while isBelowFloor() {
+            let records = store.all().map(\.record)
+            guard let victim = planner.victim(in: records, leased: leased(records), newest: planner.newestPerKey(records)) else {
+                break
+            }
+            store.remove(victim.id)
+            store.emptyTrash()
+            evictions.append(Eviction(id: victim.id, reason: .lowDiskSpace))
+        }
         return evictions
+    }
+
+    /// Whether the volume has less free space than the policy keeps; false when it cannot be read.
+    private func isBelowFloor() -> Bool {
+        let path = layout.repository.directory
+        guard let free = space.availableBytes(at: path) else {
+            return false
+        }
+        return free < policy.minimumFreeBytes(volumeBytes: space.volumeBytes(at: path))
     }
 
     private func leased(_ records: [CandidateRecord]) -> Set<String> {
         Set(records.map(\.id).filter(leases.isHeld))
     }
 
-    /// Below the free-space floor, removes one at a time: how much room a clone frees cannot be known in advance.
+    /// Below the free-space floor, names only the first candidate to go: how much room a clone frees cannot be known in
+    /// advance, so the next one is decided only after it is deleted.
     private func lowSpaceVictims(_ records: [CandidateRecord], planner: EvictionPlanner) -> [Eviction] {
-        guard let free = space.availableBytes(at: layout.repository.directory), free < policy.minFreeBytes else {
+        guard isBelowFloor() else {
             return []
         }
         let held = leased(records)

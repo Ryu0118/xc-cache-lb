@@ -74,7 +74,7 @@ package struct CacheLBSettings: Equatable, Sendable {
             maxCandidates: chosen.maxCandidates ?? defaults.maxCandidates,
             maxPerSlot: chosen.maxPerSlot ?? defaults.maxPerSlot,
             maxAgeDays: Double(chosen.maxAgeDays ?? Int(defaults.maxAgeDays)),
-            minFreeBytes: chosen.minFreeGB.map { Int64($0) << 30 } ?? defaults.minFreeBytes,
+            minFreeBytes: chosen.minFreeGB.map { Int64($0) << 30 },
         )
     }
 }
