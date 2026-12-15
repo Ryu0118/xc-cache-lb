@@ -55,6 +55,29 @@ struct CacheLBSettingsTests {
         #expect(read.policy(project: CacheStorageConfig(maxCandidates: 40)).maxCandidates == 5)
     }
 
+    // kills: a default floor written into the settings, which would hide the volume-relative default from the pruner
+    @Test("With no minimum free space set anywhere, the policy leaves the floor to its default")
+    func floorIsUnsetWhenNothingSetsIt() throws {
+        let read = try settings(config: #"{"cacheStorage":{"maxCandidates":20}}"#)
+        #expect(read.policy().minFreeBytes == nil)
+        #expect(read.policy(project: CacheStorageConfig(maxCandidates: 40)).minFreeBytes == nil)
+    }
+
+    // kills: treating a configured 0 as unset, which would bring the default floor back for someone who turned it off
+    @Test("A minimum of 0 GB is a floor of nothing, not an unset value, from the environment and from a repository's file")
+    func zeroFloorIsKept() throws {
+        let fromEnvironment = try settings(["XC_CACHE_LB_MIN_FREE_GB": "0"], config: #"{"cacheStorage":{"minFreeGB":50}}"#)
+        #expect(fromEnvironment.policy().minFreeBytes == 0)
+        #expect(try settings().policy(project: CacheStorageConfig(minFreeGB: 0)).minFreeBytes == 0)
+    }
+
+    // kills: a file beating the environment for the floor, and a GB value read as bytes or MiB
+    @Test("The environment's minimum free space beats both files, in GiB")
+    func environmentFloorWins() throws {
+        let read = try settings(["XC_CACHE_LB_MIN_FREE_GB": "30"], config: #"{"cacheStorage":{"minFreeGB":50}}"#)
+        #expect(read.policy(project: CacheStorageConfig(minFreeGB: 200)).minFreeBytes == 30 << 30)
+    }
+
     @Test("A key that is not known, or a value out of range, is reported instead of ignored", arguments: [
         #"{"cacheStorage":{"maxCandidate":3}}"#, #"{"cacheStorage":{"maxCandidates":0}}"#, #"{"slots":99}"#, #"{"unknown":1}"#,
     ])

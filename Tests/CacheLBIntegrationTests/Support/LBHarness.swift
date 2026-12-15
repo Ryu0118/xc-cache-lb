@@ -54,7 +54,9 @@ final class LBHarness: Sendable {
     }
 
     /// Runs `xc-cache-lb <arguments>` from `directory`.
-    func run(_ arguments: [String], in directory: String, environment extra: [String: String] = [:]) async -> LBResult {
+    func run(
+        _ arguments: [String], in directory: String, environment extra: [String: String] = [:], space: any FreeSpaceReading = StatfsFreeSpace(),
+    ) async -> LBResult {
         let stdout = Mutex(Data())
         let stderr = Mutex(Data())
         let output = CLIOutput(
@@ -79,7 +81,7 @@ final class LBHarness: Sendable {
                 reporter: CacheLBProgress(output: output), output: output,
                 environment: HostEnvironment(variables: variables, currentDirectory: directory, home: home, pid: ProcessInfo.processInfo.processIdentifier),
             ),
-            space: StatfsFreeSpace(),
+            space: space,
             cloner: ApfsCloner(fileManager: FileManager.default),
         )
         let code = await CacheLBEntryPoint.run(arguments: arguments, context: context)
@@ -91,8 +93,10 @@ final class LBHarness: Sendable {
     }
 
     /// `xc-cache-lb xcodebuild -scheme Lib build` with extra xcodebuild arguments.
-    func build(in directory: String, _ extra: [String] = [], environment: [String: String] = [:]) async -> LBResult {
-        await run(["xcodebuild", "-scheme", "Lib"] + extra + ["build"], in: directory, environment: environment)
+    func build(
+        in directory: String, _ extra: [String] = [], environment: [String: String] = [:], space: any FreeSpaceReading = StatfsFreeSpace(),
+    ) async -> LBResult {
+        await run(["xcodebuild", "-scheme", "Lib"] + extra + ["build"], in: directory, environment: environment, space: space)
     }
 
     /// The most builds that ran at the same moment, as the fake xcodebuild counted them.
