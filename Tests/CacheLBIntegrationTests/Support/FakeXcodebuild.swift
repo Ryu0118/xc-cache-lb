@@ -19,6 +19,7 @@ enum FakeXcodebuild {
         for a in "$@"; do [ "$prev" = "-derivedDataPath" ] && dd="$a"; prev="$a"; done
         touch "\(concurrency)/active.$$"
         ls "\(concurrency)" | grep -c '^active' >> "\(concurrency)/samples"
+        ls "$dd/../../trash" 2>/dev/null | wc -l | tr -d ' ' >> "\(concurrency)/trash"
         mkdir -p "$dd"; rec="$dd/record.txt"; touch "$rec"; new="$dd/record.new"; : > "$new"
         echo "note: Target dependency graph (1 targets)"
         echo "    Target 'Lib' in project 'App' (no dependencies)"
@@ -34,6 +35,12 @@ enum FakeXcodebuild {
         rm -f "\(concurrency)/active.$$"
         if [ $fail = 1 ]; then echo "error: FAIL marker"; exit 65; fi
         mv "$new" "$rec"; mkdir -p "$dd/Build/Products"; echo built > "$dd/Build/Products/out"
+        # Built, then failed the way Xcode reports it: a test failed, or only code signing failed.
+        if grep -rqs TESTS_BROKEN --include='*.swift' .; then printf 'Testing failed:\n\tA test failed\n\n** TEST FAILED **\n'; exit 65; fi
+        if grep -rqs CODESIGN_BROKEN --include='*.swift' .; then
+          printf '** TEST FAILED **\n\n\nThe following build commands failed:\n\tCodeSign %s/Build/Products/Lib.xctest (in target '"'"'Lib'"'"' from project '"'"'App'"'"')\n\tTesting workspace App with scheme Lib\n(2 failures)\n' "$dd"
+          exit 65
+        fi
         echo "** BUILD SUCCEEDED **"
         """
     }

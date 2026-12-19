@@ -9,8 +9,17 @@ package struct BuildLogDigest: Equatable, Sendable {
     package private(set) var fileTargets: [String: String] = [:]
     /// Targets by the targets they depend on.
     package private(set) var dependencies: [String: Set<String>] = [:]
+    /// Whether xcodebuild ended with `** TEST FAILED **`: it got as far as testing, or as far as a build whose only
+    /// failures it reports below.
+    package private(set) var testsFailed = false
+    /// Whether xcodebuild ended with `** BUILD INTERRUPTED **`.
+    package private(set) var interrupted = false
+    /// The command name of each entry in xcodebuild's closing "The following build commands failed:" list
+    /// (`CodeSign`, `SwiftCompile`, `Ld`, …), leaving out its summary entry ("Testing workspace …").
+    package private(set) var failedCommands: [String] = []
 
     private var currentTarget: String?
+    private var readingFailedCommands = false
     private let worktree: String
 
     /// A digest of a build of `worktree`; the log shows its files under that path.
@@ -21,6 +30,9 @@ package struct BuildLogDigest: Equatable, Sendable {
     /// Reads one line of the log.
     package mutating func feed(_ line: String) {
         let text = line.trimmingCharacters(in: .whitespaces)
+        if readOutcome(text, indented: line.hasPrefix("\t")) {
+            return
+        }
         if text.hasPrefix("SwiftCompile ") {
             recordCompile(text, prefix: "SwiftCompile ", skipping: 2)
             return
@@ -36,6 +48,46 @@ package struct BuildLogDigest: Equatable, Sendable {
         if text.hasPrefix("➜") {
             recordDependency(text)
         }
+    }
+
+    /// Whether the build data a build with exit status `code` left in its slot is worth keeping as a candidate. A build
+    /// that exited 0 is. So is one whose tests failed, or that never got to its tests because only code signing failed
+    /// (`codesign --force` is redone by the next build): its compiled products are as good as a successful build's. A
+    /// build killed by a signal, interrupted, or with any other failed build command is not, because what it left half
+    /// written could be carried into every build that starts from it.
+    package func leavesReusableBuild(exitCode code: Int32) -> Bool {
+        if code == 0 {
+            return true
+        }
+        return code < 128 && testsFailed && !interrupted && failedCommands.allSatisfy { $0 == "CodeSign" }
+    }
+
+    /// Reads the closing lines of a build: the outcome banner and the list of failed commands. True when `text` was one.
+    private mutating func readOutcome(_ text: String, indented: Bool) -> Bool {
+        switch text {
+        case "** TEST FAILED **":
+            testsFailed = true
+        case "** BUILD INTERRUPTED **":
+            interrupted = true
+        case "The following build commands failed:":
+            readingFailedCommands = true
+        default:
+            return readFailedCommand(text, indented: indented)
+        }
+        return true
+    }
+
+    /// Reads one entry of the failed-command list; a line that is not one ends the list. True when it was an entry.
+    private mutating func readFailedCommand(_ text: String, indented: Bool) -> Bool {
+        guard readingFailedCommands, indented, let command = text.split(separator: " ").first.map(String.init) else {
+            readingFailedCommands = false
+            return false
+        }
+        // The list ends with an entry for the whole action, which is not a build command.
+        if !["Testing", "Building", "Archiving", "Analyzing"].contains(command) {
+            failedCommands.append(command)
+        }
+        return true
     }
 
     private mutating func recordCompile(_ text: String, prefix: String, skipping: Int) {

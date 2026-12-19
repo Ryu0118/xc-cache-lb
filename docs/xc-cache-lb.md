@@ -20,13 +20,16 @@ Output follows `xcslot`'s rules: stdout belongs to `xcodebuild`, xc-cache-lb's o
 - A **slot** is a place to build: a fixed path with a `src` checkout and a `DerivedData`. The number of slots is the
   number of builds that run at once. Further builds wait; a build never waits for one particular slot.
 - A **candidate** is an immutable APFS clone of a slot's `src`, `DerivedData` and mirror state, taken right after a
-  successful build, with the inputs it was built from. Candidates are never written to.
+  build that left reusable build data, with the inputs it was built from. Candidates are never written to.
 - Starting a build: the best (free slot, candidate saved at that slot's path) pair is chosen, the candidate is cloned
   into the slot, the worktree is synced over it (only changed files are rewritten, so unchanged files keep their mtime),
   and `xcodebuild` runs there. The candidate stays as it was, so it is still an option for the next build.
-- After a successful build the slot is saved as a new candidate. A build that compiled nothing on an identical tree adds
-  none. A failed build adds none and never touches a candidate; the slot it ran in is marked unclean and is restored
-  from a candidate before it is used again.
+- After a successful build the slot is saved as a new candidate. So it is after a build that built and then failed only
+  its tests (`** TEST FAILED **` with no failed build command), or whose only failed build commands were `CodeSign`:
+  its products are as good as a successful build's, and `codesign --force` is redone by the next build. A build that
+  compiled nothing on an identical tree adds none. A build that failed to build (any other failed command, `** BUILD
+  FAILED **`, `** TEST BUILD FAILED **`), was interrupted or was ended by a signal adds none and never touches a
+  candidate; the slot it ran in is marked unclean and is restored from a candidate before it is used again.
 
 A slot number is not tied to a worktree: any worktree can run in any free slot, and a worktree's later builds start
 from whichever candidate suits them.
@@ -129,7 +132,10 @@ the limits always win. A candidate a running build holds (a lease owned by a pid
 leases are taken and candidates removed under one per-repository lock, so a candidate is either seen as held or gone.
 Candidates are clones that share blocks, so no byte count can be given to one of them; the free-space floor is what
 bounds the bytes. Below it, the least valuable candidate is removed and deleted, free space is measured again, and this
-repeats until the volume is above the floor or only held candidates are left. What a clone frees cannot be known in
+repeats until the volume is above the floor or only held candidates are left. A candidate its slot's directory still
+equals is never removed for space: it shares every block with the slot, so deleting it frees next to nothing and only
+costs the next build in that slot its warm start. Once a later build changes the slot, the candidate's blocks are its
+own and it can go. What a clone frees cannot be known in
 advance, so `prune --dry-run` and `status` name only the first one. The default floor is the larger of 50 GB and a
 tenth of the volume, because one saved cache of a large app is tens of gigabytes.
 

@@ -105,6 +105,12 @@ final class LBHarness: Sendable {
         return samples.split(separator: "\n").compactMap { Int($0) }.max() ?? 0
     }
 
+    /// How many folders the repository's trash held each time the fake xcodebuild started, in order.
+    var trashWhileBuilding: [Int] {
+        let samples = (try? String(contentsOfFile: concurrency.appending("trash"), encoding: .utf8)) ?? ""
+        return samples.split(separator: "\n").compactMap { Int($0) }
+    }
+
     /// The ids of the candidates saved for the repository now.
     func candidateIDs() throws -> [String] {
         let folder = try repositoryFolder().appending("candidates")

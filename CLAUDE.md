@@ -108,9 +108,12 @@ a slot's build data is chosen. [docs/xc-cache-lb.md](docs/xc-cache-lb.md) is the
   into the slot (`clonefile(2)`, mtimes preserved: a clone back to the same path compiles 0 files).
 - **`SlotResidency.clean` is cleared before anything touches the slot and set only when the slot equals a candidate.**
   A failed or killed build leaves it clear, so the slot is restored before its next use. Publishing happens only after
-  exit 0, and a failed build adds and changes no candidate.
+  a build that left reusable build data (`BuildLogDigest.leavesReusableBuild`): exit 0, or `** TEST FAILED **` with
+  no failed build command but `CodeSign`. A build that failed to build, was interrupted or was killed adds and
+  changes no candidate.
 - **A running build holds a lease on its candidate** (a lock owned by pid and start time); `EvictionPlanner` never names
-  a leased candidate, and the count and age limits are hard.
+  a leased candidate, and the count and age limits are hard. The free-space floor also never removes a candidate its
+  slot still equals (`SlotResidency.intact`): that clone shares every block with the slot, so deleting it frees nothing.
 - **Selection is a pure function** (`CandidateSelector`, `ImpactEstimator`): a hard `BuildKey` filter, then the least
   estimated work left, with the build's own worktree only breaking ties. Do not add recency, slot number or commit
   distance as a ranking input.
