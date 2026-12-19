@@ -35,6 +35,7 @@ struct CandidatePrunerLowDiskTests {
     func stopsAtTheFloor(_ scenario: FloorScenario) async throws {
         let repo = try await harness.makeRepo()
         let saved = try await harness.saveCandidates(4, in: repo)
+        try harness.vacateSlots()
         let pruner = try makePruner(repo, baseFreeGiB: scenario.baseGiB, policy: floorPolicy(scenario.floorGiB))
         let removed = pruner.prune()
         #expect(removed.count == scenario.removed)
@@ -51,6 +52,7 @@ struct CandidatePrunerLowDiskTests {
     func leasedCandidatesSurviveAnImpossibleFloor() async throws {
         let repo = try await harness.makeRepo()
         let saved = try await harness.saveCandidates(4, in: repo)
+        try harness.vacateSlots()
         let leases = try harness.leases(repository: repo)
         let held = Array(saved.prefix(2))
         let leaseNames = try held.map { try #require(try leases.acquire($0, label: "a running build")) }
@@ -70,6 +72,7 @@ struct CandidatePrunerLowDiskTests {
     func enoughSpaceRemovesNothing() async throws {
         let repo = try await harness.makeRepo()
         let saved = try await harness.saveCandidates(3, in: repo)
+        try harness.vacateSlots()
         let roomy = try makePruner(repo, baseFreeGiB: 100, policy: floorPolicy(50))
         #expect(roomy.plan().isEmpty)
         #expect(roomy.prune().isEmpty)
@@ -84,6 +87,7 @@ struct CandidatePrunerLowDiskTests {
     func unreadableFreeSpaceRemovesNothing() async throws {
         let repo = try await harness.makeRepo()
         let saved = try await harness.saveCandidates(3, in: repo)
+        try harness.vacateSlots()
         let pruner = try makePruner(repo, baseFreeGiB: nil, policy: floorPolicy(1000))
         #expect(pruner.plan().isEmpty)
         #expect(pruner.prune().isEmpty)
@@ -95,6 +99,7 @@ struct CandidatePrunerLowDiskTests {
     func planNamesOneAndRemovesNothing() async throws {
         let repo = try await harness.makeRepo()
         let saved = try await harness.saveCandidates(4, in: repo)
+        try harness.vacateSlots()
         let pruner = try makePruner(repo, baseFreeGiB: 0, policy: floorPolicy(1000))
         let plan = pruner.plan()
         #expect(plan.count == 1)
@@ -114,6 +119,7 @@ struct CandidatePrunerLowDiskTests {
     func capacityRemovalsComeFirst() async throws {
         let repo = try await harness.makeRepo()
         _ = try await harness.saveCandidates(4, in: repo)
+        try harness.vacateSlots()
         let policy = StoragePolicy(maxCandidates: 3, minFreeBytes: 25 * Self.gib)
         let pruner = try makePruner(repo, baseFreeGiB: 5, policy: policy)
         let removed = pruner.prune()
@@ -141,6 +147,7 @@ struct CandidatePrunerLowDiskTests {
         try harness.setUsage(older, createdAt: now - 3 * Self.day, lastPickedAt: now, hits: 50)
         try harness.setUsage(release, createdAt: now - 2 * Self.day, lastPickedAt: now, hits: 50)
         try harness.setUsage(newer, createdAt: now - 1 * Self.day, lastPickedAt: now - 10 * Self.day, hits: 0)
+        try harness.vacateSlots()
         let one = try makePruner(repo, baseFreeGiB: 5, policy: floorPolicy(15)).prune()
         #expect(one.map(\.id) == [older])
         let two = try makePruner(repo, baseFreeGiB: 5, policy: floorPolicy(15)).prune()
@@ -148,11 +155,42 @@ struct CandidatePrunerLowDiskTests {
         #expect(try harness.candidateIDs() == [release])
     }
 
+    // kills: deleting, to make room, the candidate a slot still equals: a clone sharing every block with the slot, so it
+    // frees next to nothing and only throws away the next build's warm start (every saved StudyLegends cache went this way)
+    @Test("Below the floor, a candidate its slot still equals is kept, and goes for space once a later build in the slot changed it")
+    func candidateItsSlotStillEqualsIsKept() async throws {
+        let repo = try await harness.makeRepo()
+        let saved = try #require(try await harness.saveCandidates(1, in: repo).first)
+        let pruner = try makePruner(repo, baseFreeGiB: 0, policy: floorPolicy(1000))
+        #expect(pruner.plan().isEmpty)
+        #expect(pruner.prune().isEmpty)
+        #expect(try harness.candidateIDs() == [saved])
+        try harness.vacateSlots()
+        #expect(pruner.prune().map(\.id) == [saved])
+        #expect(try harness.candidateIDs().isEmpty)
+    }
+
+    // kills: the same deletion done by the build itself, right after it saved the candidate, in its own prune
+    @Test("A build on a volume below the floor keeps the candidate it has just saved, and the next build starts from it")
+    func buildKeepsItsOwnCandidateBelowTheFloor() async throws {
+        let repo = try await harness.makeRepo()
+        let space = StuckDiskSpace()
+        let low = ["XC_CACHE_LB_MIN_FREE_GB": "1000"]
+        #expect(await harness.build(in: repo, environment: low, space: space).code == 0)
+        let saved = try #require(try harness.candidateIDs().first)
+        #expect(try harness.candidateIDs() == [saved])
+        try harness.scratch.write(repo, ["Sources/Lib/F2.swift": "let f2 = 20\n"])
+        let next = await harness.build(in: repo, environment: low, space: space)
+        #expect(next.code == 0)
+        #expect(next.compiled.map { $0.contains("/Sources/Lib/F2.swift") } == [true])
+    }
+
     // kills: a low-disk loop that bypasses the prune lock, and one that leaves the lock held
     @Test("While another pruner is at work this one removes nothing, and it works again once that one is done")
     func anotherPrunerMakesItANoOp() async throws {
         let repo = try await harness.makeRepo()
         let saved = try await harness.saveCandidates(3, in: repo)
+        try harness.vacateSlots()
         let pruner = try makePruner(repo, baseFreeGiB: 0, policy: floorPolicy(1000))
         let release = try harness.holdPruneLock(repository: repo)
         #expect(pruner.prune().isEmpty)
@@ -174,6 +212,7 @@ struct CandidatePrunerLowDiskTests {
     func defaultFloor(_ scenario: DefaultFloorScenario) async throws {
         let repo = try await harness.makeRepo()
         _ = try await harness.saveCandidates(4, in: repo)
+        try harness.vacateSlots()
         let policy = StoragePolicy(minFreeBytes: scenario.minFreeGiB.map { $0 * Self.gib })
         let pruner = try makePruner(repo, baseFreeGiB: scenario.freeGiB, volume: scenario.volumeGiB.map { $0 * Self.gib }, policy: policy)
         #expect(pruner.prune().count == scenario.removed)
@@ -197,5 +236,16 @@ struct CandidatePrunerLowDiskTests {
         var testDescription: String {
             "minFree \(minFreeGiB.map(String.init) ?? "nil"), volume \(volumeGiB.map(String.init) ?? "nil") GiB, free \(freeGiB) GiB -> \(removed) removed"
         }
+    }
+}
+
+/// A volume far below any floor that deleting a candidate does not relieve, as when every candidate shares its blocks.
+private struct StuckDiskSpace: FreeSpaceReading {
+    func availableBytes(at _: String) -> Int64? {
+        1 << 30
+    }
+
+    func volumeBytes(at _: String) -> Int64? {
+        nil
     }
 }

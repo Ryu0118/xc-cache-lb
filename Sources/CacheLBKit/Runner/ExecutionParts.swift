@@ -24,7 +24,7 @@ struct ExecutionParts: Sendable {
 
     var pruner: CandidatePruner {
         CandidatePruner(
-            layout: layout, store: store, leases: leases, lock: dependencies.lock, space: space,
+            layout: layout, store: store, leases: leases, residency: residency, lock: dependencies.lock, space: space,
             clock: dependencies.clock, policy: policy,
         )
     }
