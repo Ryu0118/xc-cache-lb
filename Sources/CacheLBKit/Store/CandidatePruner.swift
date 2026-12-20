@@ -5,6 +5,7 @@ package struct CandidatePruner: Sendable {
     private let layout: LBLayout
     private let store: CandidateStore
     private let leases: CandidateLeases
+    private let residency: ResidencyStore
     private let lock: DirectoryLock
     private let space: any FreeSpaceReading
     private let clock: any Clocking
@@ -14,6 +15,7 @@ package struct CandidatePruner: Sendable {
         layout: LBLayout,
         store: CandidateStore,
         leases: CandidateLeases,
+        residency: ResidencyStore,
         lock: DirectoryLock,
         space: some FreeSpaceReading,
         clock: some Clocking,
@@ -22,6 +24,7 @@ package struct CandidatePruner: Sendable {
         self.layout = layout
         self.store = store
         self.leases = leases
+        self.residency = residency
         self.lock = lock
         self.space = space
         self.clock = clock
@@ -63,7 +66,7 @@ package struct CandidatePruner: Sendable {
         var evictions: [Eviction] = []
         while isBelowFloor() {
             let records = store.all().map(\.record)
-            guard let victim = planner.victim(in: records, leased: leased(records), newest: planner.newestPerKey(records)) else {
+            guard let victim = planner.victim(in: records, leased: keptForSpace(records), newest: planner.newestPerKey(records)) else {
                 break
             }
             store.remove(victim.id)
@@ -86,13 +89,25 @@ package struct CandidatePruner: Sendable {
         Set(records.map(\.id).filter(leases.isHeld))
     }
 
+    /// The candidates removing which cannot make room: the held ones, and each one its slot's directory still equals.
+    /// Such a candidate is a clone of that directory, every block shared, so deleting it frees next to nothing and
+    /// loses the start the next build in that slot would have had. The slot's next build marks it unequal, and from
+    /// then on its blocks are its own and removing it does free them.
+    private func keptForSpace(_ records: [CandidateRecord]) -> Set<String> {
+        let resident = records.filter { record in
+            let slot = SlotPaths(repositoryDirectory: layout.repository.directory, number: record.slot)
+            return residency.read(at: layout.residency(of: slot)).intact == record.id
+        }
+        return leased(records).union(resident.map(\.id))
+    }
+
     /// Below the free-space floor, names only the first candidate to go: how much room a clone frees cannot be known in
     /// advance, so the next one is decided only after it is deleted.
     private func lowSpaceVictims(_ records: [CandidateRecord], planner: EvictionPlanner) -> [Eviction] {
         guard isBelowFloor() else {
             return []
         }
-        let held = leased(records)
+        let held = keptForSpace(records)
         let newest = planner.newestPerKey(records)
         return planner.victim(in: records, leased: held, newest: newest).map { [Eviction(id: $0.id, reason: .lowDiskSpace)] } ?? []
     }

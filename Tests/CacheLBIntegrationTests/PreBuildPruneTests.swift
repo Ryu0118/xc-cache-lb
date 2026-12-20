@@ -16,6 +16,7 @@ struct PreBuildPruneTests {
     func failingBuildStillPrunedBeforeItStarted() async throws {
         let repo = try await harness.makeRepo()
         let saved = try await harness.saveCandidates(3, in: repo)
+        try harness.vacateSlots()
         let b = try await harness.scratch.addWorktree(repo, "b")
         try harness.scratch.write(b, ["Sources/Lib/F2.swift": "FAIL\n"])
         let space = try FakeDiskSpace(repositoryFolder: harness.repositoryFolder(), baseFree: 5 << 30)
@@ -32,6 +33,7 @@ struct PreBuildPruneTests {
     func enoughSpaceRemovesNothingBeforeTheBuild() async throws {
         let repo = try await harness.makeRepo()
         let saved = try await harness.saveCandidates(3, in: repo)
+        try harness.vacateSlots()
         let b = try await harness.scratch.addWorktree(repo, "b")
         try harness.scratch.write(b, ["Sources/Lib/F2.swift": "FAIL\n"])
         let space = try FakeDiskSpace(repositoryFolder: harness.repositoryFolder(), baseFree: 100 << 30)

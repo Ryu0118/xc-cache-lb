@@ -1,8 +1,9 @@
 import Foundation
 import SlotKit
 
-/// What happens after a successful build: what it taught is kept, and the slot is saved as a candidate unless the
-/// build changed nothing. A failed build never gets here, so it never replaces or adds a candidate.
+/// What happens after a build that left reusable build data (`BuildLogDigest.leavesReusableBuild`): one that succeeded,
+/// or whose only failures were its tests or code signing. What it taught is kept, and the slot is saved as a candidate
+/// unless the build changed nothing. A build that failed to build never gets here, so it never replaces or adds a candidate.
 struct SlotFinish {
     /// A candidate is never ranked more than this many times farther than its estimate.
     private static let mostOvershoot = 3.0

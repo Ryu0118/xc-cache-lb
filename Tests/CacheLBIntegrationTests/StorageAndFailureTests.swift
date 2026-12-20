@@ -29,6 +29,37 @@ struct StorageAndFailureTests {
         #expect(again.stderr.contains("restored candidate \(original)"))
     }
 
+    // kills: saving only on exit 0, which made a build whose products were fine and whose tests failed cost a cold build next time
+    @Test("a build that built and then failed its tests, or only failed to code sign, is saved and the next build starts warm from it", arguments: ["TESTS_BROKEN", "CODESIGN_BROKEN"])
+    func builtButFailedIsSaved(_ marker: String) async throws {
+        let repo = try await harness.makeRepo()
+        let b = try await harness.scratch.addWorktree(repo, "b")
+        try harness.scratch.write(b, ["Sources/Lib/F2.swift": "// \(marker)\nlet f2 = 2\n"])
+        let failed = await harness.build(in: b)
+        #expect(failed.code == 65)
+        let saved = try #require(try harness.candidateIDs().first)
+        #expect(try harness.candidateIDs() == [saved])
+        #expect(failed.stderr.contains("saved as candidate \(saved)"))
+        try harness.scratch.write(b, ["Sources/Lib/F2.swift": "let f2 = 2\n"])
+        let fixed = await harness.build(in: b)
+        #expect(fixed.code == 0)
+        #expect(fixed.compiled.map { $0.contains("/Sources/Lib/F2.swift") } == [true])
+    }
+
+    // kills: leaving the build data a cold start or a restore replaced in the trash until the build is over, which kept
+    // tens of gigabytes on a volume that ran out of space while three slots built
+    @Test("the build data a cold start or a restore replaces is deleted before xcodebuild runs")
+    func replacedBuildDataIsGoneBeforeTheBuild() async throws {
+        let repo = try await harness.makeRepo()
+        let one = ["XC_CACHE_LB_SLOTS": "1"]
+        #expect(await harness.build(in: repo, ["-configuration", "A"], environment: one).code == 0)
+        let cold = await harness.build(in: repo, ["-configuration", "B"], environment: one)
+        #expect(cold.stderr.contains("starting cold"))
+        let restored = await harness.build(in: repo, ["-configuration", "A"], environment: one)
+        #expect(restored.stderr.contains("restored candidate"))
+        #expect(harness.trashWhileBuilding == [0, 0, 0])
+    }
+
     @Test("seven worktrees on three slots never build more than three at once, and all of them build")
     func queueIsBoundedBySlots() async throws {
         let slow = try LBHarness(buildSeconds: 0.5)

@@ -56,12 +56,19 @@ struct BuildExecution {
 
     private func execute(_ placement: SlotPlacement, label: String, wait: WaitPolicy, slots: Int) async throws -> Int32 {
         let startedFrom = try SlotStart(parts: parts, build: build, placement: placement).begin()
+        // A cold start or a restore moved the slot's old build data to the trash. Left there, tens of gigabytes would
+        // stay on the volume for the whole build, while other slots build too.
+        parts.store.emptyTrash()
         let tee = BuildTee(inner: dependencies.output, worktree: build.repository.worktree)
         let started = dependencies.clock.now()
         let code = try await session(placement, tee: tee, slots: slots)
             .run(head: build.head, label: label, wait: wait, acquirer: acquirer)
-        if code == 0, !BuildQuery.asks(request.arguments) {
-            SlotFinish(parts: parts, build: build, placement: placement, started: started, startedFrom: startedFrom).complete(digest: tee.digest)
+        let digest = tee.digest
+        if digest.leavesReusableBuild(exitCode: code), !BuildQuery.asks(request.arguments) {
+            if code != 0 {
+                dependencies.reporter.note("slot \(placement.slot.number): the build finished and only tests or code signing failed, so its build data is kept")
+            }
+            SlotFinish(parts: parts, build: build, placement: placement, started: started, startedFrom: startedFrom).complete(digest: digest)
         }
         return code
     }

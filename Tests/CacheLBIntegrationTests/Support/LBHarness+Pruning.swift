@@ -27,7 +27,7 @@ extension LBHarness {
         return CandidatePruner(
             layout: layout, store: CandidateStore(layout: layout, fileManager: FileManager.default, cloner: cloner),
             leases: CandidateLeases(lock: lock, layout: layout, fileManager: FileManager.default),
-            lock: lock, space: space, clock: SystemClock(), policy: policy,
+            residency: ResidencyStore(fileManager: FileManager.default), lock: lock, space: space, clock: SystemClock(), policy: policy,
         )
     }
 
@@ -40,5 +40,16 @@ extension LBHarness {
         record["lastPickedAt"] = lastPickedAt
         record["hits"] = hits
         try JSONSerialization.data(withJSONObject: record).write(to: URL(filePath: meta))
+    }
+}
+
+extension LBHarness {
+    /// Marks every slot's directory as no longer equal to any candidate, as a later build in each slot would.
+    func vacateSlots() throws {
+        let folder = try repositoryFolder()
+        let slots = try FileManager.default.contentsOfDirectory(atPath: folder).filter { Int($0) != nil }
+        for slot in slots {
+            try Data(#"{"clean":false}"#.utf8).write(to: URL(filePath: folder.appending(slot, "residency.json")))
+        }
     }
 }
