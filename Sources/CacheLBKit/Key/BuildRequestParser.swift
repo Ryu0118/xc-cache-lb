@@ -103,9 +103,18 @@ package struct BuildRequestParser: Sendable {
     }
 
     /// `-destination 'platform=iOS Simulator,name=iPhone'` and the same pairs in another order are one destination.
+    /// Which simulator or device (`id=`, `name=`) is left out: the build is the same for every device of a platform and
+    /// OS, and keeping it made a build go cold whenever the simulator was recreated or another one was picked.
     private static func normalizedDestination(_ text: String) -> String {
-        text.split(separator: ",").map { $0.trimmingCharacters(in: .whitespaces) }.sorted().joined(separator: ",")
+        text.split(separator: ",")
+            .map { $0.trimmingCharacters(in: .whitespaces) }
+            .filter { pair in !deviceKeys.contains { pair.hasPrefix($0 + "=") } }
+            .sorted()
+            .joined(separator: ",")
     }
+
+    /// Destination keys that only pick one device.
+    private static let deviceKeys = ["id", "name"]
 
     /// A flag's value: the next word, unless the flag is one of the known boolean ones or the next word is an option.
     private static func valueOf(_ name: String, after arguments: [String], at index: Int) -> (text: String?, consumed: Int) {

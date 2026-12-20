@@ -36,7 +36,8 @@ from whichever candidate suits them.
 
 ## How the candidate is chosen
 
-1. **Build key (a hard filter).** Project or workspace, scheme or target, configuration, SDK, destination, architecture,
+1. **Build key (a hard filter).** Project or workspace, scheme or target, configuration, SDK, destination (without `id=` and `name=`, so any simulator
+   of the same platform and OS matches), architecture,
    `KEY=VALUE` settings, `-xcconfig`, `-toolchain`, other options that change the build, the folder `xcodebuild` runs
    in, and the Xcode build number with `DEVELOPER_DIR` and `TOOLCHAINS`. A candidate whose lineage never built the key
    is not an option, however few files differ. An omitted option is its own value (no `-configuration` is not `Debug`).

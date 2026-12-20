@@ -23,6 +23,27 @@ struct BuildRequestParserTests {
         #expect(one.key == two.key)
     }
 
+    @Test("Another simulator of the same platform and OS is the same destination")
+    func deviceDoesNotMatter() {
+        let byID = parser.parse(["-destination", "platform=iOS Simulator,id=0BDB60BC-4B04-431D-8B32-B2202A7C9851"])
+        let otherID = parser.parse(["-destination", "id=725AD39A-FE02-4090-A3B8-7717800D5959,platform=iOS Simulator"])
+        let byName = parser.parse(["-destination", "platform=iOS Simulator,name=iPhone 17 Pro"])
+        #expect(byID.key == otherID.key)
+        #expect(byID.key == byName.key)
+        #expect(byID.key.destination == "platform=iOS Simulator")
+    }
+
+    @Test("Platform, OS and architecture still tell destinations apart")
+    func platformStillMatters() {
+        let simulator = parser.parse(["-destination", "platform=iOS Simulator,id=A"]).key
+        #expect(parser.parse(["-destination", "platform=iOS,id=A"]).key != simulator)
+        #expect(parser.parse(["-destination", "platform=iOS Simulator,OS=27.2,id=A"]).key != simulator)
+        #expect(parser.parse(["-destination", "platform=macOS,arch=x86_64"]).key
+            != parser.parse(["-destination", "platform=macOS,arch=arm64"]).key)
+        // A key that only starts like a device key is not one
+        #expect(parser.parse(["-destination", "platform=iOS Simulator,identity=A"]).key != simulator)
+    }
+
     @Test("A missing configuration is not the same key as Debug")
     func omittedConfigurationIsItsOwnValue() {
         #expect(parser.parse(["-scheme", "App"]).key != parser.parse(["-scheme", "App", "-configuration", "Debug"]).key)
