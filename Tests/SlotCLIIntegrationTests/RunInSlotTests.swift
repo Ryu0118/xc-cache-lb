@@ -161,6 +161,20 @@ struct RunInSlotTests {
         #expect(again.code == 0)
     }
 
+    @Test("a repository checked out at a gitlink that .gitmodules does not name is mirrored, uncommitted files included")
+    func gitlinkWithoutGitmodules() async throws {
+        let vendored = try await scratch.makeRepo(["V.swift": "vendored"], name: "vendored")
+        let repo = try await scratch.makeRepo(["A.swift": "a"])
+        try await scratch.sh(repo, "git", "clone", "-q", vendored, "Vendor/lib")
+        try await scratch.gitCommit(repo, "add", "Vendor/lib")
+        try await scratch.gitCommit(repo, "commit", "-q", "-m", "gitlink")
+        try scratch.write(repo, ["Vendor/lib/New.swift": " and a new file"])
+
+        let built = await harness.run(["run", "--", "cat", "Vendor/lib/V.swift", "Vendor/lib/New.swift"], in: repo)
+        #expect(built.stdout == "vendored and a new file")
+        #expect(built.code == 0)
+    }
+
     @Test("a bare repository's worktree builds, --from may be a symlink, and a repository needs a first commit")
     func bareAndSymlinkAndUnborn() async throws {
         let repo = try await scratch.makeRepo(["ios/App.swift": "app"])

@@ -20,10 +20,7 @@ package struct TreeLister {
 
     /// Tracked and untracked-unignored files, plus the ignored ones the project names as build inputs.
     package func list(top: String, includeIgnored: [String]) async throws -> [String] {
-        // A checked-out submodule is listed by its files; on its own, a gitlink is a directory that mirrors as nothing.
-        let tracked = try await git.list(["ls-files", "-c", "--recurse-submodules"], in: top)
-        let untracked = try await untracked(in: top, prefix: "")
-        let visible = tracked + untracked
+        let visible = try await visible(in: top, prefix: "")
         guard !includeIgnored.isEmpty else {
             return Self.entriesOnly(visible)
         }
@@ -53,19 +50,24 @@ package struct TreeLister {
         }
     }
 
-    /// Untracked files git does not ignore, in the repository and in each checked-out submodule, from `top`.
-    private func untracked(in top: String, prefix: String) async throws -> [String] {
+    /// Tracked files and untracked ones git does not ignore, in the repository and in each checked-out repository a
+    /// gitlink points at, from `top`. `--recurse-submodules` is not used: it lists a gitlink that `.gitmodules` does
+    /// not name, or whose submodule is not checked out, as the folder itself, which is not a file to mirror or hash.
+    private func visible(in top: String, prefix: String) async throws -> [String] {
         let directory = prefix.isEmpty ? top : top.appending(prefix)
-        let others = try await git.list(["ls-files", "-o", "--exclude-standard"], in: directory)
         let staged = try await git.list(["ls-files", "-s"], in: directory)
-        var found = others.map { prefix.isEmpty ? $0 : prefix.appending($0) }
-        for entry in staged where entry.hasPrefix("160000 ") {
+        var found = try await git.list(["ls-files", "-o", "--exclude-standard"], in: directory)
+            .map { prefix.isEmpty ? $0 : prefix.appending($0) }
+        for entry in staged {
             guard let tab = entry.firstIndex(of: "\t") else {
                 continue
             }
-            let submodule = String(entry[entry.index(after: tab)...])
-            if fileManager.fileExists(atPath: directory.appending(submodule, ".git")) {
-                found += try await untracked(in: top, prefix: prefix.isEmpty ? submodule : prefix.appending(submodule))
+            let name = String(entry[entry.index(after: tab)...])
+            let path = prefix.isEmpty ? name : prefix.appending(name)
+            if !entry.hasPrefix("160000 ") {
+                found.append(path)
+            } else if fileManager.fileExists(atPath: top.appending(path, ".git")) {
+                found += try await visible(in: top, prefix: path)
             }
         }
         return found

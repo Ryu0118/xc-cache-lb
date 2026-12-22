@@ -38,8 +38,9 @@ A slot is a folder that never moves:
 
 1. **Takes a free slot.** Its own last slot first, then the one whose last tree is closest to yours, then the
    least recently used. If all are busy it says who holds them and waits.
-2. **Mirrors your worktree into `src`.** Tracked files, the files of checked-out submodules, and untracked
-   files that git does not ignore. A file is
+2. **Mirrors your worktree into `src`.** Tracked files, the files of checked-out submodules (and of any
+   repository checked out at a gitlink, with or without `.gitmodules`), and untracked files that git does not
+   ignore. A file is
    rewritten only when its content differs, so every other file keeps its timestamp. A fresh worktree of a
    commit the slot already built changes nothing.
 3. **Prepares the project** when its inputs changed: `tuist install` and `tuist generate`, or the steps you

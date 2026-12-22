@@ -57,4 +57,33 @@ struct ManifestBuilderTests {
         #expect(manifest.blobs["Sources/A.swift"] == expected)
         #expect(manifest.blobs["Sources/New.swift"]?.count == 40)
     }
+
+    @Test("a repository checked out at a gitlink that .gitmodules does not name is described by its files")
+    func gitlinkWithoutGitmodules() async throws {
+        let repo = try await makeRepo()
+        let vendored = try await scratch.makeRepo(["V.swift": "let v = 1\n"], name: "vendored")
+        try await scratch.sh(repo, "git", "clone", "-q", vendored, "Vendor/lib")
+        try await scratch.gitCommit(repo, "add", "Vendor/lib")
+        try await scratch.gitCommit(repo, "commit", "-q", "-m", "gitlink")
+
+        let clean = try await builder().build(worktree: repo, includeIgnored: [])
+        #expect(clean.blobs["Vendor/lib/V.swift"]?.count == 40)
+        #expect(clean.blobs["Vendor/lib"] == nil)
+
+        try scratch.write(repo, ["Vendor/lib/V.swift": "let v = 22\n"])
+        let edited = try await builder().build(worktree: repo, includeIgnored: [])
+        #expect(edited.blobs["Vendor/lib/V.swift"] != clean.blobs["Vendor/lib/V.swift"])
+    }
+
+    @Test("a gitlink whose repository is not checked out is left out instead of failing the whole manifest")
+    func gitlinkNotCheckedOut() async throws {
+        let repo = try await makeRepo()
+        let head = try await scratch.head(repo)
+        try await scratch.sh(repo, "git", "update-index", "--add", "--cacheinfo", "160000,\(head),Vendor/lib")
+        try FileManager.default.createDirectory(atPath: repo.appending("Vendor/lib"), withIntermediateDirectories: true)
+
+        let manifest = try await builder().build(worktree: repo, includeIgnored: [])
+        #expect(manifest.blobs["Vendor/lib"] == nil)
+        #expect(manifest.blobs["Sources/A.swift"]?.count == 40)
+    }
 }
